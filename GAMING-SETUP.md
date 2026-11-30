@@ -239,9 +239,49 @@ DXVK_CONFIG="dxgi.maxFrameRate = 60; d3d9.maxFrameRate = 60" %command%
 
 Status 2026-11-21: `dxgi.syncInterval = 1` appears to remove intermittent tearing in one game, tested together with a 60 FPS cap; not yet tested on its own.
 
+## MangoHud frame cap for native Linux games
+
+DXVK only sees games running under Proton. A native Linux build that runs at vsync, with no frame limiter of its own, needs a cap from outside, and [MangoHud](https://github.com/flightlessmango/MangoHud) provides one: an overlay HUD whose `fps_limit` option works with the HUD hidden.
+
+**Installed from apt for now:** `sudo apt install mangohud`, which on Mint 21.3 is Jammy's **0.6.5** (2022).
+
+**On this OS, use `MANGOHUD=1` rather than the `mangohud` wrapper, and only for Vulkan games:**
+
+```
+MANGOHUD=1 MANGOHUD_CONFIG="fps_limit=72,no_display" %command%
+```
+
+- **Why not the wrapper.** `mangohud %command%` stops the game from starting. The only symptom is `can't get dlopen()` at the end of the game's log. This is MangoHud [#693](https://github.com/flightlessmango/MangoHud/issues/693): 0.6.5 can't find the real `dlopen` under glibc 2.34 or newer, and Jammy has 2.35. Upstream fixed it in 0.6.6/0.6.7. The bug sits in the wrapper's path, a shell script that `LD_PRELOAD`s `libMangoHud.so` into the game.
+- **What works instead.** The package also installs an implicit Vulkan layer (`/usr/share/vulkan/implicit_layer.d/MangoHud.json`), and `MANGOHUD=1` is its enable variable. That path never preloads anything.
+- **The cost.** OpenGL games can't be capped on this OS: the GL hook *is* the preload.
+
+**Is a game Vulkan or OpenGL?** A Unity game writes this to `~/.config/unity3d/<company>/<game>/Player.log` (look for `[Vulkan init]` lines). For other engines, try the layer: an OpenGL game simply runs uncapped.
+
+**Cap at 72 rather than 60 on the 144 Hz panel**, when the game's timing doesn't need 60. 144/72 = 2, so every frame is shown for exactly two refreshes, without the 2-and-3 alternation that a 60 FPS cap gives under vsync (see the DXVK section above).
+
+Other options that may help:
+
+- `no_display` hides the HUD. Take it out for one run to check on the FPS counter that the cap holds.
+- `Shift_L+F12` toggles the HUD while the game runs.
+- `fps_limit=72+0` gives two limits, which `Shift_L+F1` cycles between. `+` stands for a comma there, since commas separate the options.
+
+### After the Mint 22 upgrade: move to upstream's current release
+
+Upstream was at **0.8.4** when this was set up (2026-11-30). Its release tarball ships prebuilt binaries that need **glibc 2.38** (`objdump -T` on its `.so` files), so they don't load on Mint 21.3, and a source build wasn't worth it for the month left before the upgrade. Mint 22 has glibc 2.39, so there the tarball should just work, and then the `mangohud` wrapper and OpenGL games are back on the table. Remove the apt package first, so that two copies don't fight over the Vulkan layer.
+
+Two quirks in the tarball's `mangohud-setup.sh`, read before running it:
+
+- **It unpacks `MangoHud-package.tar` into the current directory.** The root re-exec then installs from those relative `./usr/...` paths, so run it from the extracted `MangoHud/` directory: `cd MangoHud && ./mangohud-setup.sh install`.
+- **It tries to install a `mangohud-server` that the package doesn't contain.** That line prints an error, but the script has no `set -e` and carries on. The error is harmless.
+
+It installs into `/usr` outside dpkg, so updates and removal are by hand (`./mangohud-setup.sh uninstall`).
+
+0.8.x adds `fps_limit_method`. Its default `late` gives the lowest latency, and `early` the smoothest frame times. Worth trying if a capped game's pacing feels uneven.
+
 ## Per-game launch options
 
 - **Arcana Heart 3:** `ENABLE_VKBASALT=1 DXVK_FRAME_RATE=60 %command%` — the game's timing is tied to frames and it expects 60 FPS, so uncapped on a 144 Hz panel it runs at 144/60 = 2.4× speed. Not a subtle drift in the move windows; the whole game is fast. The frame cap is what makes it playable at all. Stock Proton 10.0-4 works (no longer needs GE-7-50 once the i386 NVIDIA libs are in place). `ENABLE_VKBASALT=1` is what switches on the CRT filter (see above).
+- **Haste** (native Linux, Unity on Vulkan): `MANGOHUD=1 MANGOHUD_CONFIG="fps_limit=72,no_display" %command%`. It runs at vsync with no limiter of its own, and at 144 FPS the laptop's fan is far too loud. The 72 FPS cap is the MangoHud section's even divisor of 144. Tested 2026-11-30.
 
 ## Display GPU topology
 
