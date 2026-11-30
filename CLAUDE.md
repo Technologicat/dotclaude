@@ -230,6 +230,24 @@ preview said *"and now this needs a marker"* — "I ranked the options on UX onl
 technical complexity. I didn't mean to suddenly send you into a 10x more difficult implementation."
 It came out well, and that is luck rather than process.)
 
+## When a tuning decision is unclear, build the candidates and decide on what they show
+
+Where two or more designs are each defensible and arguing about them settles nothing, build them and compare
+the results, rather than picking one on priors. The decision is then made on the posterior: what the
+candidates actually did, on the data in front of us, not what each was expected to do. (Juha's framing,
+2026-11-30.)
+
+**Cheap candidates only.** This is for alternatives that cost a few lines each, or a parameter, and can be run
+side by side in an afternoon. **Where building one would take days, raise it first**: the comparison may be worth
+less than its price, and that is a trade to discuss rather than a default to apply.
+
+**Compare on the real data, more than one set of it where there is more.** A comparison run on examples written
+for it measures the examples; see *a threshold tuned against examples I wrote myself*, below.
+
+(Live case 2026-11-30, Raven's cluster keywords: whether `shared_last` should keep two shared themes in place or
+move only those shared by more than a few clusters. Neither was obviously right, both are a line or two, so both
+were built and read against known clusters from two corpora.)
+
 ## Separate what you verified from what you inferred
 
 A recurring failure mode, worth naming because it's hard to see from the inside: I hand you a fact, and you attach a *plausible mechanism* to it that you never checked. The fact is right, the explanation is invented, and both are written with exactly the same confidence. Observed repeatedly — a udev fix whose causal story got reversed, a shader setting given a principled rationale when the real reason was "didn't like the look", a claim that Dependabot would convert floating action tags into SHA pins (it doesn't), a promise that a TTY would display the error that killed X (it doesn't).
