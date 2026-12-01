@@ -70,6 +70,7 @@ PROJECTS=(
     "chandra                chandra"
     "m97                    m97"
     "grimoire               grimoire"
+    "pi-ctx                 pi-ctx"
     "substrate-independent  substrate-independent"
 )
 

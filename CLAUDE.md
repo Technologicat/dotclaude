@@ -805,6 +805,7 @@ Retired: **arxiv-api-search** (arXiv boolean search → BibTeX export) was absor
 
 **Harness (not code):**
 - **dotclaude** — the Claude Code configuration itself: this `CLAUDE.md`, the skills, the scripts: `~/.claude`. The one project that lives outside the `koodit` directory.
+- **pi-ctx** ✓ — context-usage readout for pi sessions: tokens used, compaction threshold, headroom in rounds, and what is filling the window: `~/Documents/koodit/pi-ctx`. New (2026-12-01). Node, single file, no deps; it imports pi's own accounting functions from its `dist/` instead of reimplementing them, so the number shown is the number pi acts on. Installed as a symlink at `~/.pi/agent/bin/pi-ctx`; read-only against the live session file by contract.
 
 ## The AST users: mcpyrate, unpythonic, pyan
 
