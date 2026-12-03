@@ -984,8 +984,14 @@ extension look silently broken, which is a confusing way to spend an afternoon.
 
 Two things to expect rather than hunt for:
 
-- **`~/.pi/agent/bin/fd` is not one of these.** A vendored binary, unrelated to pi-xray and
-  pi-sidecars; there is no repo behind it in the fleet.
+- **`~/.pi/agent/bin/fd` is pi's own, not ours.** pi vendors two search binaries, `fd` and `rg`, and
+  downloads them from their GitHub releases the first time a tool needs one (`utils/tools-manager.ts`:
+  `sharkdp/fd`, `BurntSushi/ripgrep`, musl builds on Linux, no version pin except macOS/x64's fd
+  10.3.0). It looks in its own bin dir first, then the system PATH, and downloads only if neither has
+  it - which is why maia has `fd` there but not `rg`: `/usr/bin/rg` was already installed, while
+  Debian calls its package `fdfind` and this box has neither name. The directory also goes on PATH for
+  the shells pi spawns, so `command -v fd` points at it. Nothing to install on a fresh machine, and
+  `PI_OFFLINE=1` skips the download. Do not file it as a stray file to clean up.
 - **`models.json` names the endpoints and `~/.config/pi-sidecars/date.json` names the timezone.** Both
   are per-machine, and `install.sh` seeds the second only when absent, so an edited config survives a
   re-install.
