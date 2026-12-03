@@ -325,6 +325,8 @@ Exported with plain `pandoc` to `.odt` beside the `.md`.
 **What it leaves out:**
 
 - **`substrate-independent`.** Always.
+- **`chandra`.** Always: it is a hobby project, whatever it shipped. (The maintainer's
+  call, 2026-12.) It stays in the technical summary like any active project.
 - **Which machine did what.** Irrelevant to this audience.
 - **Engineering-practice detail** — checkers, test discipline, how a bug was diagnosed —
   unless the maintainer asks for it. Keep the result, drop the method.
