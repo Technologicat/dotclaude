@@ -957,7 +957,38 @@ pi --version
 - **Chatlogs are filed by the directory pi was started in**, encoded in the subdirectory name under `sessions/` (`--home-jje-Documents-lmstudio_mcp--`). A copied session belongs with that same path, so create the directories on the new machine if they are not there yet.
 - **`models.json` names endpoints by host.** A `localhost` provider means the new machine's own LM Studio, which may not be serving yet.
 
-How the original install was made is not recorded here yet.
+**Extensions and packages go on top of that copy**, and none of them travel in it - pi fetches each
+from its own source at run time:
+
+```bash
+# Extensions registered as pi packages: cloned under ~/.pi/agent/git/ and loaded from there.
+# `pi list` shows what settings.json points at; `pi update --extensions` refreshes them.
+pi install git:github.com/Technologicat/pi-tps@feat/exchange-stats   # token/TPS status lines (a fork; moves upstream once the PR lands)
+pi install git:github.com/Technologicat/grimoire                     # lorebook lookup
+
+# Session forensics: the repo, then one symlink per tool.
+fleet-pull pi-xray
+ln -s ~/Documents/koodit/pi-xray/bin/pi-ctx.mjs        ~/.pi/agent/bin/pi-ctx
+ln -s ~/Documents/koodit/pi-xray/bin/pi-salvage.mjs    ~/.pi/agent/bin/pi-salvage
+ln -s ~/Documents/koodit/pi-xray/bin/pi-transcript.mjs ~/.pi/agent/bin/pi-transcript
+ln -s ~/Documents/koodit/pi-xray/ext/ctx.ts            ~/.pi/agent/extensions/ctx.ts
+
+# Small behavioral extensions (commit co-author stamping, local-date prompt section): the repo's own
+# installer, same symlink shape, plus per-machine config under ~/.config/pi-sidecars/.
+fleet-pull pi-sidecars && ~/Documents/koodit/pi-sidecars/install.sh
+```
+
+**Then restart pi.** Extensions are read at process startup, so no running session picks up a new
+package or a new symlink - `/reload` is not enough. This is the step that makes a freshly installed
+extension look silently broken, which is a confusing way to spend an afternoon.
+
+Two things to expect rather than hunt for:
+
+- **`~/.pi/agent/bin/fd` is not one of these.** A vendored binary, unrelated to pi-xray and
+  pi-sidecars; there is no repo behind it in the fleet.
+- **`models.json` names the endpoints and `~/.config/pi-sidecars/date.json` names the timezone.** Both
+  are per-machine, and `install.sh` seeds the second only when absent, so an edited config survives a
+  re-install.
 
 ### ComfyUI
 
