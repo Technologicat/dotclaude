@@ -327,6 +327,9 @@ Exported with plain `pandoc` to `.odt` beside the `.md`.
 - **`substrate-independent`.** Always.
 - **`chandra`.** Always: it is a hobby project, whatever it shipped. (The maintainer's
   call, 2026-12.) It stays in the technical summary like any active project.
+- **The local AI server, and `m97`, its dashboard.** It is a personal server, not lab
+  infrastructure (the maintainer's call, 2026-12). Raven work that merely ran there — the
+  AMD port, `raven-mcp` — is reported on its own merits. Both stay in the technical summary.
 - **Which machine did what.** Irrelevant to this audience.
 - **Engineering-practice detail** — checkers, test discipline, how a bug was diagnosed —
   unless the maintainer asks for it. Keep the result, drop the method.
