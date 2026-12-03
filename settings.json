@@ -112,5 +112,37 @@
       "**Org-specific CLIs**: `api-inventory` (code exploration), `macropython` (mcpyrate: run macro-enabled code, clean bytecode caches), `em` (personal Emacs wrapper), `pdm` (package manager), `pyan3` (call graphs), `raven-xdot-viewer` (interactive graph viewing), `xviewer`/`inkscape`/`pix` (sending images to the user)",
       "Reading and editing under a fleet repo's own tree — source, skills, scripts, CLAUDE.md, briefs, deferred-TODO files — is routine development activity"
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
+    }
   }
 }
