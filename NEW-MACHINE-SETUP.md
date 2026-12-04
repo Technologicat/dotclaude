@@ -779,6 +779,39 @@ claude() { command claude "$@"; reset; }
 Not seen recently on any machine, so it is commented out as of 2026-11-15. If a terminal comes back
 garbled after quitting Claude Code, re-enable it. The `fix` alias below repairs a terminal by hand.
 
+## Shell utilities in `~/.claude/scripts`
+
+Scripts live in `~/.claude/scripts/` (this repo) and reach PATH by symlink:
+`ln -s ~/.claude/scripts/<name> ~/.local/bin/<name>`. Symlink rather than copy, so a `git pull` in
+`~/.claude` is the entire upgrade — `fleet-pull`, `em` and `wx` all work that way.
+
+### `wx` — weather, one way
+
+    wx                  # $WX_DEFAULT, else Helsinki
+    wx Tampere
+    wx -n 3 "Jämsä"     # 1-7 days
+
+Current conditions plus the daily range in Celsius, mm and km/h, with rain and snow totals, and the
+first line **names the place it resolved to** — `Springfield` is some three dozen towns, and that line
+is the difference between a useful answer and a wrong one that looks right.
+
+Why a script at all, when an agent can call an API: without it, "what's the weather" had a
+*distribution* of instruments rather than a choice — `wttr.in` (community-run, occasionally slow), an ad
+hoc open-meteo call, a web search whose units depend on which page answered. Each session re-derived
+the pick from memory, so results were not comparable across sessions and a bad day read as flaky
+tooling rather than a flaky choice. One named command makes the pick identical, the units fixed, and the
+failure modes handled in one place. Provider is open-meteo: no key, no account, and a geocoder that
+takes the city as typed. Their terms ask for non-commercial use with attribution, which the output
+prints.
+
+Dependencies: **python3 (stdlib only) and outbound HTTPS** — deliberately not `jq` or `curl`, because a
+setup doc describes a machine that may not have a toolchain yet.
+
+Exit codes: 0 ok, 2 usage, 3 network or provider, 4 no such place. They are raised with
+`raise SystemExit(code)` rather than `sys.exit(message)`, because passing a *string* to `sys.exit`
+prints it and exits **1** whatever the prose says — the first version's messages named codes it never
+returned.
+
 ## Bashrc additions
 
 Merge these into the distribution's fresh `~/.bashrc` rather than copying an old one over it.

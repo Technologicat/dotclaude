@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""wx — one way to ask for the weather from a shell.
+
+WHY THIS EXISTS
+Before it, "what's the weather in Tampere" had a *distribution* of answers rather than a choice:
+`curl wttr.in/...` (training-weighted, community-run), an ad-hoc open-meteo call (needs a geocoding
+step), or a web search whose units depend on which page answered. Each session re-derived the API from
+memory, and the interesting failures were silent: Fahrenheit in a metric household, a US-only endpoint
+returning a place in England for a Finnish query, or a service that is slow today and fine tomorrow —
+which reads like flaky tooling and is really flaky *choice*. A named command makes the pick the same
+every time, and gives the failure one place to be handled.
+
+Provider is open-meteo: no key, no account, JSON, and a geocoder that takes the city name as typed.
+Its terms ask for non-commercial use and attribution (below). If it ever goes away, this file is the
+one place to swap it — that is the point of having one place.
+
+DEPENDENCIES
+python3 (3.8+, stdlib only — no pip install) and outbound HTTPS. Nothing else: no jq, no curl, no
+locale assumptions. That is deliberate; this lives in dotfiles and has to work on a machine that is
+being set up, where the toolchain may not exist yet.
+
+UNITS
+Celsius, mm of rain, cm of snow, km/h wind. Metric because that is the household's convention; the
+values are requested in those units explicitly rather than relying on a locale, so the output is the
+same on a US-locale box as on a Finnish one.
+"""
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+GEOCODE = "https://geocoding-api.open-meteo.com/v1/search"
+FORECAST = "https://api.open-meteo.com/v1/forecast"
+# open-meteo's terms: free for non-commercial use with attribution.
+ATTRIBUTION = "open-meteo.com"
+UA = "wx/1.0 (dotclaude personal shell utility)"
+
+# WMO 4674 / 3060 interpretation codes, as open-meteo returns them in `weather_code`.
+# A table rather than a call: these codes are fixed, and the mapping is the difference between
+# "code 3" and "overcast".
+WMO = {
+    0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast",
+    45: "fog", 48: "depositing rime fog",
+    51: "light drizzle", 53: "drizzle", 55: "dense drizzle",
+    56: "light freezing drizzle", 57: "freezing drizzle",
+    61: "slight rain", 63: "rain", 65: "heavy rain",
+    66: "light freezing rain", 67: "freezing rain",
+    71: "slight snowfall", 73: "snowfall", 75: "heavy snowfall", 77: "snow grains",
+    80: "slight rain showers", 81: "rain showers", 82: "violent rain showers",
+    85: "slight snow showers", 86: "snow showers",
+    95: "thunderstorm", 96: "thunderstorm with slight hail", 99: "thunderstorm with hail",
+}
+
+
+def die(msg, code):
+    """Say the thing on stderr, leave `code` for the caller to branch on.
+
+    NOT `sys.exit(f"... (exit {code})")`: passing a *string* to sys.exit prints it and exits **1**,
+    whatever number the prose mentions. That version shipped once, which is how we know — the codes
+    below are real because they are raised separately from the message.
+    """
+    print(msg, file=sys.stderr)
+    raise SystemExit(code)
+
+
+def get_json(url, params):
+    """Fetch and decode JSON, or die with a message that says what to do about it."""
+    full = url + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(full, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as e:
+        die(f"wx: {e.code} from {ATTRIBUTION}: {e.reason}", 3)
+    except (urllib.error.URLError, TimeoutError) as e:
+        die(f"wx: no network ({getattr(e, 'reason', e)}); check connectivity", 3)
+    except json.JSONDecodeError:
+        die(f"wx: {ATTRIBUTION} returned something that is not JSON", 3)
+
+
+def resolve(place):
+    """Best geocoding match for a place name. Prints what it picked, because 'Springfield' is a
+    warning worth showing rather than a silent choice among 34 towns of that name."""
+    data = get_json(GEOCODE, {"name": place, "count": 1, "language": "en", "format": "json"})
+    results = data.get("results") or []
+    if not results:
+        die(f"wx: no place named {place!r} found", 4)
+    hit = results[0]
+    label = ", ".join(p for p in [hit.get("name"), hit.get("admin1"), hit.get("country")] if p)
+    return hit, label
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="wx", description="Weather for a place, in metric.")
+    ap.add_argument("place", nargs="?", default=os.environ.get("WX_DEFAULT", "Helsinki"),
+                    help="city, or 'City, Country' — default: $WX_DEFAULT, else Helsinki")
+    ap.add_argument("-n", "--days", type=int, default=1, metavar="N",
+                    help="forecast days including today (1-7, default 1)")
+    args = ap.parse_args()
+
+    days = max(1, min(7, args.days))
+    hit, label = resolve(args.place)
+    params = {
+        "latitude": hit["latitude"], "longitude": hit["longitude"],
+        "current": "temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
+        "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,weather_code",
+        "timezone": "auto", "forecast_days": days,
+        # Explicit units: the output must not depend on where the script happens to run.
+        "wind_speed_unit": "kmh", "temperature_unit": "celsius",
+        "precipitation_unit": "mm", "snow_depth_unit": "cm",
+    }
+    d = get_json(FORECAST, params)
+    cur, dy = d.get("current", {}), d.get("daily", {})
+
+    def deg(v):
+        """Format a Celsius reading, folding -0.0 onto 0.0 — the API returns the negative zero and
+        it prints as '-0.0 C', which looks like a measurement error rather than a rounding artifact."""
+        if v is None:
+            return "?"
+        text = f"{float(v):.1f}"
+        return "0.0" if text == "-0.0" else text
+
+    code = cur.get("weather_code")
+    print(f"{label}  ({ATTRIBUTION})")
+    print(f"  now: {deg(cur.get('temperature_2m'))} C, feels {deg(cur.get('apparent_temperature'))} C, "
+          f"{WMO.get(code, f'code {code}')}, wind {cur.get('wind_speed_10m')} km/h, "
+          f"precip {cur.get('precipitation')} mm")
+    tzs = d.get("utc_offset_seconds")
+    if tzs:
+        print(f"  local UTC{tzs // 3600:+d}, {d.get('timezone')}")
+
+    dates = dy.get("time") or []
+    for i, day in enumerate(dates):
+        rain = dy["precipitation_sum"][i] or 0
+        snow = dy["snowfall_sum"][i] or 0
+        wet = f" | rain {rain} mm" if rain else ""
+        white = f" | snow {snow} cm" if snow else ""
+        c = dy["weather_code"][i]
+        print(f"  {day}: {deg(dy['temperature_2m_min'][i])}…{deg(dy['temperature_2m_max'][i])} C, "
+              f"{WMO.get(c, f'code {c}')}{wet}{white}")
+
+
+if __name__ == "__main__":
+    main()
