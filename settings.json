@@ -40,6 +40,7 @@
       "Bash(git diff:*)",
       "Bash(git tag:*)",
       "Bash(gh release create:*)",
+      "Bash(gh run cancel:*)",
       "Bash(ruff:*)",
       "Bash(pytest:*)",
       "Bash(python -m pytest:*)"
