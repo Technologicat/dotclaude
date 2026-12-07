@@ -1127,6 +1127,21 @@ rule's patterns did not cover, so the guard stayed defeated for the rest of the 
 denied before routing around it: a workaround built on a misdiagnosis disables the thing that was
 protecting you, silently. (Those bulk-staging rules have since been retired, but the habit is the fix.)
 
+**The converse: a command with no directory option acts on whatever repo the cwd is in, and `-R` does
+not change that.** `gh pr checkout N -R owner/repo` takes the PR *from* `owner/repo` and checks it out
+*into* the git repository around the current directory. In this harness the cwd is usually the
+session's start folder, which for a fleet-wide session is `~/.claude`. So a local-tree operation of `gh`
+— `pr checkout` above all — goes in a subshell, `(cd <repo> && gh pr checkout N)`, or is done with
+plain git instead: `git -C <repo> fetch origin pull/N/head:pr-N`. And never send the output of a
+command that changes a working tree to `/dev/null`: what it prints is the only sign of which tree it
+changed.
+
+(Live case 2026-12-07: run from `~/.claude` to review a wlsqm PR, with its output silenced, it fetched
+the PR into the dotclaude repo and checked out wlsqm's tree there, detached. Every tracked file of the
+harness configuration vanished from disk, `CLAUDE.md` and `settings.json` included, until
+`git checkout main` restored them. Nothing was lost because the tree had been clean, which is luck
+rather than design. Juha noticed from a diff the harness rendered, not the agent.)
+
 When stale bytecode interferes with an import (typical symptom: circular-import errors pointing at a rename that looks fine in source, or an import cycle that only repros in one entry order), clean with:
 
 ```
