@@ -894,6 +894,8 @@ Related: don't guess a repo's GitHub name from its directory name. `~/Documents/
 
 Sometimes it's right to hold: work still under review, or a change the next unit may force a rewrite of. But the default is that the previous unit is pushed before the next one starts.
 
+**A review is one unit, however many commits it makes.** While Juha is reviewing something — a document above all — commit each change as it is made, so every one stays its own diff, and push once when the review is done. Every push starts CI on every runner in the matrix, and a review that pushes each one-line fix queues a dozen runs that the last one makes redundant. That load is real for GitHub, and it bites back: during GitHub's macOS capacity trouble in December 2026, macOS jobs in such a queue went about twenty minutes without a runner and were then cancelled, without running a single step, and their runs reported failure for reasons that had nothing to do with the code. The Raven case on 2026-12-07 was seventeen pushes in one sketch review. Where runs are already queued and a newer push covers them, cancel the older ones (`gh run cancel` is allowed).
+
 Juha's reasoning, in his order:
 
 - **A push is a checkpoint with off-machine backup.** If the local tree is lost while unit N+1 is in progress, everything finished so far goes with it. The probability is very low and the mitigation is free, so this is an err-on-the-side-of-caution call rather than a live worry.
