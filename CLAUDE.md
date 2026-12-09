@@ -848,7 +848,7 @@ The corresponding follow-on is that anything reading AST fields needs an audit p
 
 # Hardware
 
-GPU models, torch device ordering, and benchmarks: see `~/.claude/HARDWARE-NOTES.md` (machine-local, not in the repo). To hide the eGPU and run on the internal dGPU: `source ~/.claude/scripts/run-on-internal-gpu.sh`.
+GPU models, torch device ordering, and benchmarks: see `~/.claude/HARDWARE-NOTES.md` (machine-local, not in the repo). To pin CUDA work to one GPU by a fragment of its name: `pin-gpu 4090 CMD …` for one command, `source pin-gpu 3070` for the shell (by UUID, so the eGPU's place in the bus order does not matter). `source ~/.claude/scripts/run-on-internal-gpu.sh` is the same as `source pin-gpu smallest`.
 
 **Local LLM servers:**
 - **gufo on the local AI server, port 8080 — the preferred backend** (since 2026-11-19), serving Qwen3.8 Flash Next over an OpenAI-compatible API. Its dashboard is the m97 project. The host's name is in `SECRET-SAUCE.md`.

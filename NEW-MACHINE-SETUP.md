@@ -653,6 +653,7 @@ ln -s ~/.claude/scripts/cc-context.py ~/.local/bin/cc-context
 ln -s ~/.claude/scripts/fleet-pull.sh ~/.local/bin/fleet-pull
 ln -s ~/.claude/scripts/nvidia-underclock.sh ~/.local/bin/nvidia-underclock
 ln -s ~/.claude/scripts/cpu-powercap.sh ~/.local/bin/cpu-powercap
+ln -s ~/.claude/scripts/pin-gpu.sh ~/.local/bin/pin-gpu
 ln -s ~/Documents/koodit/substrate-independent/scripts/cc-log-extract.py ~/.local/bin/cc-log-extract
 ```
 
@@ -679,13 +680,13 @@ The `api-inventory`, `cc-context`, `cc-log-extract` and `powerlog` symlinks drop
 **Which scripts get a symlink is decided by how they are invoked**, not by being in `scripts/`:
 
 - **Typed as a bare command by an agent**, because `CLAUDE.md` or a skill says to: `em`, `api-inventory`, `cc-toast`, `ci-watch`, `cc-context`, `cc-log-extract`. A missing symlink surfaces as a command not found in the middle of unrelated work.
-- **Typed by a human:** `fleet-pull` on sitting down at a machine; `nvidia-underclock` and `cpu-powercap` before a long run, to trade speed for fan noise; on the AI server, `gufo-serve`, `open-webui-serve` and `powerlog`; and `lms-fit` when choosing a model's GPU offload for LM Studio, whose results go in `HARDWARE-NOTES.md`. `nvidia-underclock` and `cpu-powercap` take `enable` (the default) or `disable` and need sudo. `nvidia-underclock`'s clocks are tuned for specific hardware, and its header says which; `cpu-powercap`'s `disable` restores whatever limits its first `enable` found, so it carries over between machines as is. `cpu-powercap watch` shows the measured package power, to check that a cap holds.
+- **Typed by a human:** `fleet-pull` on sitting down at a machine; `pin-gpu` to put CUDA work on one GPU of several; `nvidia-underclock` and `cpu-powercap` before a long run, to trade speed for fan noise; on the AI server, `gufo-serve`, `open-webui-serve` and `powerlog`; and `lms-fit` when choosing a model's GPU offload for LM Studio, whose results go in `HARDWARE-NOTES.md`. `nvidia-underclock` and `cpu-powercap` take `enable` (the default) or `disable` and need sudo. `nvidia-underclock`'s clocks are tuned for specific hardware, and its header says which; `cpu-powercap`'s `disable` restores whatever limits its first `enable` found, so it carries over between machines as is. `cpu-powercap watch` shows the measured package power, to check that a cap holds.
 - **Named by path wherever they appear**, so no symlink: `build-webchat.py`, `check-move.py`, `check-prose.py`, `fleet-pull-selftest.sh`, and `run-on-internal-gpu.sh`, which is `source`d and needs a path regardless.
 
 **A machine set up before a script existed will be missing its symlink, silently**: the list grows, and nothing re-runs this section on a machine that is already up. So when adding a script here, check every machine:
 
 ```bash
-ls -l ~/.local/bin/{em,api-inventory,cc-toast,ci-watch,cc-context,cc-log-extract,fleet-pull,nvidia-underclock,cpu-powercap}
+ls -l ~/.local/bin/{em,api-inventory,cc-toast,ci-watch,cc-context,cc-log-extract,fleet-pull,nvidia-underclock,cpu-powercap,pin-gpu}
 ls -l ~/.local/bin/{gufo-serve,open-webui-serve,powerlog}   # the AI server only
 ```
 
@@ -1442,7 +1443,7 @@ So on a machine whose eGPU is the faster card, `nvidia-smi` calls the internal d
 Practical upshots:
 
 - Identify GPUs by **name or UUID**, never by assuming the two tools agree on an index. `nvidia-smi -L` prints both. Model name alone can be ambiguous — two cards of the same model with different VRAM are indistinguishable by name.
-- To pin work to a specific card, `scripts/run-on-internal-gpu.sh` in this repo is the worked example; its header comment explains why it *counts* GPUs with `nvidia-smi` but never *indexes* them with it.
+- To pin work to a specific card, `pin-gpu` (`scripts/pin-gpu.sh`); its header explains why it pins by UUID and never by an index: `nvidia-smi` and CUDA number the GPUs in different orders.
 - Setting `CUDA_DEVICE_ORDER=PCI_BUS_ID` makes the two agree, at the cost of reordering devices for every CUDA process in that shell.
 
 Per-machine GPU inventory, device ordering as actually observed, and benchmark numbers live in `HARDWARE-NOTES.md` (machine-local, not in this repo).
