@@ -159,6 +159,9 @@ A titled release draws its name from the project's own well:
   - The pun-on-content rule above still governs, and star names pun less readily than quoted lines do —
     so reach for an object whose *story* fits the release, as the Antennae Galaxies (two galaxies
     merging) are being held for the release that makes Librarian and Visualizer reach into each other.
+- **m97** — night and owls: 0.1.0 *Night watch*, 0.2.0 *Owl post*, 0.3.0 *Midnight oil*. Headings
+  and GitHub titles are chandra's shape: `## 0.3.0 — Midnight oil — 2026-11-24` in the changelog,
+  `0.3.0 — Midnight oil` on GitHub, unquoted and unlinked.
 - **pylu, pydgq, wlsqm** — no well chosen yet, so releases have gone out plain (`wlsqm 1.1.0`,
   `pylu v1.1.0`). An absence rather than a decision: nobody has thought of one. The question is open,
   and an untitled minor release is the moment it comes up.
