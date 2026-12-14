@@ -123,7 +123,9 @@ project_paths() {
 # Warn if the table above and the project list in CLAUDE.md have drifted apart.
 # CLAUDE.md lists each project's path in backticks, which is specific enough to
 # pick out exactly the fleet: the bare fleet root and paths to files inside a
-# project both fail to match.
+# project both fail to match. The dormant projects are listed there too, in a
+# block that opens with "**Dormant" and runs up to the "Retired:" paragraph, and
+# are deliberately not swept, so that block is left out of the comparison.
 check_project_list() {
     if [ ! -r "$CLAUDE_MD" ]; then
         printf '%swarning:%s cannot read %s, skipping project-list cross-check\n' \
@@ -134,7 +136,8 @@ check_project_list() {
     local listed tabled only_listed only_tabled path
     # The backticks below are literal text to match in CLAUDE.md, not a substitution.
     # shellcheck disable=SC2016
-    listed=$(grep -oE '`(~/Documents/koodit/[A-Za-z0-9_.-]+|~/\.claude)`' "$CLAUDE_MD" |
+    listed=$(awk '/^\*\*Dormant/ { dormant = 1 } /^Retired:/ { dormant = 0 } !dormant' "$CLAUDE_MD" |
+                 grep -oE '`(~/Documents/koodit/[A-Za-z0-9_.-]+|~/\.claude)`' |
                  tr -d '`' | sort -u)
     tabled=$(project_paths | sort -u)
 
