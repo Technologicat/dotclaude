@@ -888,6 +888,9 @@ leaves the maintainers to work out a fix themselves, and it waits on their time;
 evidence is far likelier to land. **Past a few hundred lines** (Juha's example: 500+) the direct PR becomes
 debatable, since reviewing it is the maintainers' scarce resource: open an issue first, say what the fix would
 be, and ask how they want it. Either way the maintainer reviews the text before anything is posted.
+- **Observations without a fix are collected and posted in one go**, once the list is reasonably complete: work in
+  progress keeps turning up more, and a stream of small reports spams the maintainers. A pull request that fixes a
+  bug is useful as it is, so it does not wait for the list (Juha, 2026-12-14).
 
 **"I" vs. "we" is a semantic choice, decided per occurrence by who the actual actor is.** In outputs from the human-AI team (PR/issue comments, commit messages, project docs — whether newly written or edited), the projects are maintained as a human-AI team, so the voice for things attributable to *the team* is "we" ("we'd like to merge this", "we maintain pyan3"). But use "I" for what *you* (the agent) personally did — "I verified this locally against the branch", "I ran the suite" — because that attribution is literally true and the distinction carries information. Mixing "we" and "I" within one comment is correct when the team decides but the agent acted. The point is to choose each pronoun by its referent — don't reach for one pronoun as a blanket default, and (when editing existing text) don't sweep-replace one into the other.
 
