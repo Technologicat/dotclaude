@@ -125,7 +125,8 @@ project_paths() {
 # pick out exactly the fleet: the bare fleet root and paths to files inside a
 # project both fail to match. The dormant projects are listed there too, in a
 # block that opens with "**Dormant" and runs up to the "Retired:" paragraph, and
-# are deliberately not swept, so that block is left out of the comparison.
+# are deliberately not swept, so that block is left out of the comparison and
+# named in a one-line notice instead, as a standing reminder that they wait.
 check_project_list() {
     if [ ! -r "$CLAUDE_MD" ]; then
         printf '%swarning:%s cannot read %s, skipping project-list cross-check\n' \
@@ -133,12 +134,17 @@ check_project_list() {
         return
     fi
 
-    local listed tabled only_listed only_tabled path
+    local listed tabled only_listed only_tabled path dormant
     # The backticks below are literal text to match in CLAUDE.md, not a substitution.
     # shellcheck disable=SC2016
     listed=$(awk '/^\*\*Dormant/ { dormant = 1 } /^Retired:/ { dormant = 0 } !dormant' "$CLAUDE_MD" |
                  grep -oE '`(~/Documents/koodit/[A-Za-z0-9_.-]+|~/\.claude)`' |
                  tr -d '`' | sort -u)
+    # shellcheck disable=SC2016
+    dormant=$(awk '/^\*\*Dormant/ { dormant = 1 } /^Retired:/ { dormant = 0 } dormant' "$CLAUDE_MD" |
+                  grep -oE '`~/Documents/koodit/[A-Za-z0-9_.-]+`' |
+                  sed 's|.*/||; s|`||' | sort -u | paste -sd, - | sed 's/,/, /g')
+    [ -n "$dormant" ] && printf 'dormant: %s — not swept, awaiting modernization\n' "$dormant"
     tabled=$(project_paths | sort -u)
 
     only_listed=$(comm -23 <(echo "$listed") <(echo "$tabled"))
