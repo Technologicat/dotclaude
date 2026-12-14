@@ -883,6 +883,12 @@ GPU models, torch device ordering, and benchmarks: see `~/.claude/HARDWARE-NOTES
 
 When commenting on issues or PRs via `gh`, append an attribution footer naming the model that actually wrote the comment — currently `*— Claude (Opus 4.8)*`. This distinguishes AI-drafted comments from manually written ones. Use your own version, not the one in this line: it's an example, and it will lag.
 
+**A fix for someone else's project goes upstream as a pull request when it is small** (Juha, 2026-12-14). A report
+leaves the maintainers to work out a fix themselves, and it waits on their time; a small, focused PR with its
+evidence is far likelier to land. **Past a few hundred lines** (Juha's example: 500+) the direct PR becomes
+debatable, since reviewing it is the maintainers' scarce resource: open an issue first, say what the fix would
+be, and ask how they want it. Either way the maintainer reviews the text before anything is posted.
+
 **"I" vs. "we" is a semantic choice, decided per occurrence by who the actual actor is.** In outputs from the human-AI team (PR/issue comments, commit messages, project docs — whether newly written or edited), the projects are maintained as a human-AI team, so the voice for things attributable to *the team* is "we" ("we'd like to merge this", "we maintain pyan3"). But use "I" for what *you* (the agent) personally did — "I verified this locally against the branch", "I ran the suite" — because that attribution is literally true and the distinction carries information. Mixing "we" and "I" within one comment is correct when the team decides but the agent acted. The point is to choose each pronoun by its referent — don't reach for one pronoun as a blanket default, and (when editing existing text) don't sweep-replace one into the other.
 
 **`git fetch` before asserting anything about a repo's state.** A local checkout is a *cached view*, and it can be months stale — including the `master`/`main` ref itself. `git show master:file`, `git log master`, and branch comparisons all read the **local** ref, not the remote, and say nothing about what's actually on GitHub.
