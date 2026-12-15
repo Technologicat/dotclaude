@@ -881,27 +881,12 @@ GPU models, torch device ordering, and benchmarks: see `~/.claude/HARDWARE-NOTES
 
 **Images are readable by you, not just sendable to me.** Rendering something and looking at it is a legitimate way to *investigate*, not only a way to present. A plot, a diagram, a rendered call graph (`dot -Tpng`, then read the PNG) can answer in one glance what would take a dozen targeted text queries — and it shows you what you didn't know to ask for. Reach for it when the question is about *shape* or *structure* rather than a specific fact.
 
-## Checking a claim against a paper: Raven's arXiv tools
+## Checking a claim against a paper
 
-Most of the AI/ML literature this fleet works near is on arXiv as preprints, so a paper cited from memory can
-usually be checked in a minute, which is what *Separate what you verified from what you inferred* asks for. Raven's
-venv carries two command-line tools:
-
-```bash
-~/Documents/koodit/raven/.venv/bin/raven-arxiv-search -q '"large-batch training" AND "sharp minima"' -o found.bib
-~/Documents/koodit/raven/.venv/bin/raven-arxiv-download -o DIR 1809.11096    # or -b found.bib for every eprint in it
-pdftotext DIR/*.pdf paper.txt                                                 # then grep it
-```
-
-- **The search takes a boolean expression of words and quoted phrases**, `AND`, `OR`, `ANDNOT` and parentheses, and
-  writes BibTeX with the abstracts. Each term searches the title and the abstract together; there is no field
-  syntax, so arXiv's own prefixes (`ti:"…"`, `au:`) are rejected, and authors cannot be searched.
-- **Read the paper, not just the abstract, for the claim you are about to cite.** An abstract states the headline;
-  the qualifier that changes it is usually in the body. (Live case 2026-12-15: "larger batches steady GAN training",
-  recalled from BigGAN, whose abstract says nothing on batch size and whose section 3 reports an eightfold batch
-  improving the Inception Score by 46% and the same models then collapsing — better results, not steadier
-  training.)
-- **The papers go in the scratchpad**, being sources for one claim, not project files.
+**Before a paper's finding goes into anything durable, check it in the paper if it was recalled rather than read
+for this claim.** Most of the AI/ML literature this fleet works near is on arXiv, where Raven's arXiv tools find a
+paper by author and title and fetch it in a minute: the `paper-check` skill. Quote the sentence that makes the
+claim, from the body rather than the abstract.
 
 ## GitHub
 
@@ -1008,6 +993,7 @@ An ordinary push is unaffected; only force-push and branch deletion are blocked.
 Fleet-wide skills in `~/.claude/skills/` carry the reference material that used to sit in this file. They load on demand when the task matches, so their content doesn't dilute attention here:
 
 - `code-exploration` — what exists in a codebase (`api-inventory`) and how it connects (pyan3).
+- `paper-check` — checking a claim against the paper it comes from: Raven's arXiv tools, `pdftotext`.
 - `ci-setup` — GitHub Actions, coverage/Codecov, cibuildwheel, supply-chain hardening, PyPI trusted publishing.
 - `project-setup` — pyproject/PDM flow, meson-python, lockfile policy, canonical lint config.
 - `release` — tagging, publishing, pre/post-release checklists, title themes.
