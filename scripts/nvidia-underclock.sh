@@ -6,6 +6,7 @@
 #   nvidia-underclock [enable [MAX_MHZ]] [--gpu FRAGMENT]
 #   nvidia-underclock disable [--gpu FRAGMENT]
 #   nvidia-underclock watch [INTERVAL_S]
+#   Run it as yourself, not under sudo: it asks sudo for the nvidia-smi calls that need root.
 #
 # `enable` locks the SM clock to the range 210..MAX_MHZ. Which GPUs, and which cap:
 #   MAX_MHZ and --gpu   that GPU, at that cap
@@ -52,7 +53,7 @@ STATE="${XDG_RUNTIME_DIR:?}/nvidia-underclock.state"  # "UUID MAX_MHZ" per GPU c
 MIN_MHZ=210
 
 usage() {
-    sed -n '/^# Usage:/,/^#   nvidia-underclock watch/p' "$(readlink -f "${BASH_SOURCE[0]}")" | sed 's/^# \{0,1\}//' >&2
+    sed -n '/^# Usage:/,/^#   Run it as yourself/p' "$(readlink -f "${BASH_SOURCE[0]}")" | sed 's/^# \{0,1\}//' >&2
     exit 2
 }
 

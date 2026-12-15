@@ -654,6 +654,7 @@ ln -s ~/.claude/scripts/fleet-pull.sh ~/.local/bin/fleet-pull
 ln -s ~/.claude/scripts/nvidia-underclock.sh ~/.local/bin/nvidia-underclock
 ln -s ~/.claude/scripts/cpu-powercap.sh ~/.local/bin/cpu-powercap
 ln -s ~/.claude/scripts/pin-gpu.sh ~/.local/bin/pin-gpu
+ln -s ~/.claude/scripts/wx ~/.local/bin/wx
 ln -s ~/Documents/koodit/substrate-independent/scripts/cc-log-extract.py ~/.local/bin/cc-log-extract
 ```
 
@@ -680,14 +681,15 @@ The `api-inventory`, `cc-context`, `cc-log-extract` and `powerlog` symlinks drop
 **Which scripts get a symlink is decided by how they are invoked**, not by being in `scripts/`:
 
 - **Typed as a bare command by an agent**, because `CLAUDE.md` or a skill says to: `em`, `api-inventory`, `cc-toast`, `ci-watch`, `cc-context`, `cc-log-extract`. A missing symlink surfaces as a command not found in the middle of unrelated work.
-- **Typed by a human:** `fleet-pull` on sitting down at a machine; `pin-gpu` to put CUDA work on one GPU of several; `nvidia-underclock` and `cpu-powercap` before a long run, to trade speed for fan noise; on the AI server, `m97 all start` and `m97 all stop`, which replace typing `gufo-serve` and `open-webui-serve`, and `powerlog`; and `lms-fit` when choosing a model's GPU offload for LM Studio, whose results go in `HARDWARE-NOTES.md`. `nvidia-underclock` and `cpu-powercap` take `enable` (the default) or `disable` and need sudo. `nvidia-underclock` takes the cap in MHz and a GPU by a fragment of its name, as `pin-gpu` does; the caps chosen for each card in the fleet are tracked in `scripts/nvidia-underclock.conf`, which `enable` with no cap reads, and which a `~/.config/nvidia-underclock.conf` on a machine replaces. `cpu-powercap`'s `disable` restores whatever limits its first `enable` found, so it carries over between machines as is. The `watch` action of each shows what a cap is doing under load: the package power for `cpu-powercap`; the clock, power, temperature and fan speeds for `nvidia-underclock`.
-- **Named by path wherever they appear**, so no symlink: `build-webchat.py`, `check-move.py`, `check-prose.py`, `fleet-pull-selftest.sh`, and `run-on-internal-gpu.sh`, which is `source`d and needs a path regardless.
+- **Typed by a human:** `fleet-pull` on sitting down at a machine; `pin-gpu` to put CUDA work on one GPU of several; `nvidia-underclock` and `cpu-powercap` before a long run, to trade speed for fan noise; on the AI server, `m97 all start` and `m97 all stop`, which replace typing `gufo-serve` and `open-webui-serve`, and `powerlog`; and `lms-fit` when choosing a model's GPU offload for LM Studio, whose results go in `HARDWARE-NOTES.md`; `wx` for the weather. `nvidia-underclock` and `cpu-powercap` take `enable` (the default) or `disable`, and call `sudo` themselves where they need it, so run them without it: `sudo` replaces PATH with its `secure_path`, which leaves out `~/.local/bin`, so `sudo nvidia-underclock` is a command not found. `nvidia-underclock` takes the cap in MHz and a GPU by a fragment of its name, as `pin-gpu` does; the caps chosen for each card in the fleet are tracked in `scripts/nvidia-underclock.conf`, which `enable` with no cap reads, and which a `~/.config/nvidia-underclock.conf` on a machine replaces. `cpu-powercap`'s `disable` restores whatever limits its first `enable` found, so it carries over between machines as is. The `watch` action of each shows what a cap is doing under load: the package power for `cpu-powercap`; the clock, power, temperature and fan speeds for `nvidia-underclock`.
+- **Named by path wherever they appear**, so no symlink: `build-webchat.py`, `check-move.py`, `check-prose.py`, `fleet-pull-selftest.sh`, and `run-on-internal-gpu.sh`, which is `source`d and needs a path regardless. `gpu-match.sh` is a library, found by `pin-gpu` and `nvidia-underclock` beside their own files.
 
 **A machine set up before a script existed will be missing its symlink, silently**: the list grows, and nothing re-runs this section on a machine that is already up. So when adding a script here, check every machine:
 
 ```bash
-ls -l ~/.local/bin/{em,api-inventory,cc-toast,ci-watch,cc-context,cc-log-extract,fleet-pull,nvidia-underclock,cpu-powercap,pin-gpu}
+ls -l ~/.local/bin/{em,api-inventory,cc-toast,ci-watch,cc-context,cc-log-extract,fleet-pull,nvidia-underclock,cpu-powercap,pin-gpu,wx}
 ls -l ~/.local/bin/{gufo-serve,open-webui-serve,powerlog}   # the AI server only
+ls -l ~/.local/bin/lms-fit                                   # LM Studio and an NVIDIA GPU only
 ```
 
 **On the work machine, archive the session logs to the personal machine**, whose home-folder backup then picks them up. `cleanupPeriodDays` in `settings.json` already stops Claude Code deleting them; the copy guards against the next surprise of that kind. A daily systemd user timer — `~/.config/systemd/user/cc-log-archive.service`:
