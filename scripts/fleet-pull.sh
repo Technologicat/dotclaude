@@ -70,6 +70,7 @@ PROJECTS=(
     "chandra                chandra"
     "m97                    m97"
     "grimoire               grimoire"
+    "randomthought          randomthought"
     "pi-xray                pi-xray"
     "pi-sidecars            pi-sidecars"
     "substrate-independent  substrate-independent"
