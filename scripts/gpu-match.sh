@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/bin/bash
 #
 # Choose one GPU by a fragment of its name. Sourced, not run: a library for pin-gpu.sh and nvidia-underclock.sh.
 #
