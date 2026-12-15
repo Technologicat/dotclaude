@@ -2,6 +2,25 @@
 
 <!-- New items go below this line. -->
 
+## cpu-powercap on the AI server, which has no RAPL power limit
+
+*Cluster: fan noise · Cost: S–M (frequency route); ? (ryzenadj) · Gate: none for the frequency route · Filed: 2026-12-15 · See also: `scripts/cpu-powercap.sh`, `scripts/nvidia-underclock.sh`*
+
+`cpu-powercap` writes RAPL power limits, and the AI server's AMD package domain (`/sys/class/powercap/intel-rapl:0`)
+has none: `energy_uj` is there, `constraint_*` files are not (checked 2026-12-15), so the script has nothing to
+write and is not symlinked there. The maintainer wants the cap on that machine too.
+
+- **Frequency route**: the CPU runs `amd-pstate-epp`, whose `scaling_max_freq` (now 5187500 kHz, the hardware
+  maximum), `boost` and `energy_performance_preference` (now `balance_performance`) are per-CPU sysfs files. A cap
+  there is a clock cap, like `nvidia-underclock`'s, so it cuts power by an amount that depends on the load. The
+  snapshot-and-restore of `cpu-powercap` carries over. `watch` can still show package power, from the `energy_uj`
+  counter, or from `turbostat`, if it reads this CPU.
+- **Power route**: `ryzenadj` sets an AMD APU's power limits (STAPM, fast and slow PPT), which is the closer match
+  to what the script does on Intel. Not installed, and whether it supports Strix Halo is not checked.
+
+Either way the open design question is the interface: one `cpu-powercap` that picks its mechanism by what the
+machine has, or a sibling script.
+
 ## Python dependency updates and security alerts, fleet-wide
 
 *Cluster: supply-chain · Cost: ? (the candidate below is M per repo, less once one is a template) · Gate: a design discussion · Filed: 2026-11-19 · See also: the `ci-setup` skill, "Dependabot"*
