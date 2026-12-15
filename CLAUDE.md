@@ -893,8 +893,9 @@ venv carries two command-line tools:
 pdftotext DIR/*.pdf paper.txt                                                 # then grep it
 ```
 
-- **The search takes a boolean expression of quoted phrases**, `AND`/`OR`/`NOT`, and writes BibTeX with the abstracts.
-  arXiv's own field prefixes (`ti:"…"`) are rejected by its parser.
+- **The search takes a boolean expression of words and quoted phrases**, `AND`, `OR`, `ANDNOT` and parentheses, and
+  writes BibTeX with the abstracts. Each term searches the title and the abstract together; there is no field
+  syntax, so arXiv's own prefixes (`ti:"…"`, `au:`) are rejected, and an author's name is searched as a word.
 - **Read the paper, not just the abstract, for the claim you are about to cite.** An abstract states the headline;
   the qualifier that changes it is usually in the body. (Live case 2026-12-15: "larger batches steady GAN training",
   recalled from BigGAN, whose abstract says nothing on batch size and whose section 3 reports an eightfold batch
