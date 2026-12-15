@@ -881,6 +881,27 @@ GPU models, torch device ordering, and benchmarks: see `~/.claude/HARDWARE-NOTES
 
 **Images are readable by you, not just sendable to me.** Rendering something and looking at it is a legitimate way to *investigate*, not only a way to present. A plot, a diagram, a rendered call graph (`dot -Tpng`, then read the PNG) can answer in one glance what would take a dozen targeted text queries — and it shows you what you didn't know to ask for. Reach for it when the question is about *shape* or *structure* rather than a specific fact.
 
+## Checking a claim against a paper: Raven's arXiv tools
+
+Most of the AI/ML literature this fleet works near is on arXiv as preprints, so a paper cited from memory can
+usually be checked in a minute, which is what *Separate what you verified from what you inferred* asks for. Raven's
+venv carries two command-line tools:
+
+```bash
+~/Documents/koodit/raven/.venv/bin/raven-arxiv-search -q '"large-batch training" AND "sharp minima"' -o found.bib
+~/Documents/koodit/raven/.venv/bin/raven-arxiv-download -o DIR 1809.11096    # or -b found.bib for every eprint in it
+pdftotext DIR/*.pdf paper.txt                                                 # then grep it
+```
+
+- **The search takes a boolean expression of quoted phrases**, `AND`/`OR`/`NOT`, and writes BibTeX with the abstracts.
+  arXiv's own field prefixes (`ti:"…"`) are rejected by its parser.
+- **Read the paper, not just the abstract, for the claim you are about to cite.** An abstract states the headline;
+  the qualifier that changes it is usually in the body. (Live case 2026-12-15: "larger batches steady GAN training",
+  recalled from BigGAN, whose abstract says nothing on batch size and whose section 3 reports an eightfold batch
+  improving the Inception Score by 46% and the same models then collapsing — better results, not steadier
+  training.)
+- **The papers go in the scratchpad**, being sources for one claim, not project files.
+
 ## GitHub
 
 When commenting on issues or PRs via `gh`, append an attribution footer naming the model that actually wrote the comment — currently `*— Claude (Opus 4.8)*`. This distinguishes AI-drafted comments from manually written ones. Use your own version, not the one in this line: it's an example, and it will lag.
