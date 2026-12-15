@@ -11,19 +11,23 @@
 #   MAX_MHZ and --gpu   that GPU, at that cap
 #   --gpu only          that GPU, at its cap from the config file
 #   MAX_MHZ only        every GPU, at that cap
-#   neither             every GPU the config file names, at its cap there; the others are left alone
+#   neither             every GPU the config file names, at its cap there; the others are left alone, and listed
 # `disable` resets the clocks of the one GPU, or of all of them. `watch` prints, every INTERVAL_S seconds (default
 # 2) until Ctrl+C, each GPU's SM clock, power draw, temperature and load, whether the clock lock is what is holding
 # it back, and every fan the kernel reports. Run it under load to choose a cap: the fan speed is the number to tune
 # against, and nvidia-smi does not report it on a laptop, whose fans belong to the machine and not to the GPU.
 #
-# A GPU is named as for pin-gpu: by a case-insensitive fragment of its name, which must match exactly one GPU here.
+# On the command line a GPU is named as for pin-gpu: by a case-insensitive fragment of its name, which must match
+# exactly one GPU here.
 #
-# The config file, ~/.config/nvidia-underclock.conf, keeps the caps chosen for this machine's GPUs. One GPU per
-# line, a name fragment and then the cap in MHz; `#` starts a comment:
+# The config file is nvidia-underclock.conf beside this script, tracked, which keeps the caps chosen for every card
+# in the fleet; ~/.config/nvidia-underclock.conf, if it exists, is read instead. One card per line, its full name
+# as nvidia-smi gives it and then the cap in MHz; `#` starts a comment:
 #
-#     # GPU name fragment     max SM clock, MHz
-#     4090 Laptop             1500
+#     NVIDIA GeForce RTX 4090    1500
+#
+# Full names, because a fragment would be ambiguous across the fleet: `RTX 4090` is also the start of
+# `RTX 4090 Laptop GPU`. A line for a card this machine does not have is skipped.
 #
 # Power limiting, the obvious tool, is gone: NVIDIA removed it from GeForce cards in driver 530
 # (https://github.com/NVIDIA/open-gpu-kernel-modules/issues/483). Capping the clock still cuts the power, but by
@@ -43,6 +47,7 @@ source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/gpu-match.sh"
 _gpu_match_prog=nvidia-underclock
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/nvidia-underclock.conf"
+[ -f "$CONFIG" ] || CONFIG="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/nvidia-underclock.conf"
 STATE="${XDG_RUNTIME_DIR:?}/nvidia-underclock.state"  # "UUID MAX_MHZ" per GPU capped since boot
 MIN_MHZ=210
 
@@ -51,22 +56,33 @@ usage() {
     exit 2
 }
 
-# The config file's entries, resolved on this machine: "UUID MAX_MHZ" per line. An entry matching no GPU, or
-# several, is an error, as it would be on the command line.
+# The config file's caps for the GPUs this machine has: "UUID MAX_MHZ" per line. Lines for other cards are skipped.
 config_caps() {
-    local line words fragment mhz uuid
+    local gpus line words name mhz
+    gpus=$(nvidia-smi --query-gpu=uuid,name --format=csv,noheader) || return 1
     while IFS= read -r line; do
         read -r -a words <<< "${line%%#*}"
         [ ${#words[@]} -eq 0 ] && continue
         mhz=${words[-1]}
-        fragment="${words[*]:0:${#words[@]}-1}"
-        if [[ ! $mhz =~ ^[0-9]+$ || -z $fragment ]]; then
-            echo "nvidia-underclock: cannot read \"${words[*]}\" in $CONFIG; want a GPU name fragment, then MHz" >&2
+        name="${words[*]:0:${#words[@]}-1}"
+        if [[ ! $mhz =~ ^[0-9]+$ || -z $name ]]; then
+            echo "nvidia-underclock: cannot read \"${words[*]}\" in $CONFIG; want a GPU's name, then MHz" >&2
             return 1
         fi
-        uuid=$(_gpu_match_nvidia "$fragment") || return 1
-        echo "$uuid $mhz"
+        awk -F', ' -v name="$name" -v mhz="$mhz" 'tolower($2) == tolower(name) {print $1, mhz}' <<< "$gpus"
     done < "$CONFIG"
+}
+
+# The GPUs here that the config file has no cap for, one name per line, given config_caps' output.
+uncapped_gpus() {  # uncapped_gpus CAPS
+    nvidia-smi --query-gpu=uuid,name --format=csv,noheader |
+        awk -F', ' -v caps="$1" 'BEGIN {n = split(caps, c, "\n"); for (i = 1; i <= n; i++) {split(c[i], f, " "); have[f[1]] = 1}}
+                                 !($1 in have) {print $2}'
+}
+
+indent() {  # indent < LINES: each line indented by two spaces
+    local line
+    while IFS= read -r line; do echo "  $line"; done
 }
 
 gpu_name() {  # gpu_name UUID
@@ -131,20 +147,31 @@ case $action in
         if [ -n "$fragment" ]; then
             uuid=$(_gpu_match_nvidia "$fragment") || exit 1
             if [ -z "$number" ]; then
-                [ -f "$CONFIG" ] || { echo "nvidia-underclock: no cap given, and no $CONFIG" >&2; exit 1; }
                 caps=$(config_caps) || exit 1
                 number=$(awk -v u="$uuid" '$1 == u {print $2}' <<< "$caps")
-                [ -n "$number" ] || { echo "nvidia-underclock: $CONFIG has no cap for this GPU" >&2; exit 1; }
+                if [ -z "$number" ]; then
+                    echo "nvidia-underclock: no cap for $(gpu_name "$uuid") in $CONFIG; give one in MHz" >&2
+                    exit 1
+                fi
             fi
-            caps="$uuid $number"
+            caps="$uuid $number" uncapped=""
         elif [ -n "$number" ]; then
-            caps=$(nvidia-smi --query-gpu=uuid --format=csv,noheader | sed "s/\$/ $number/")
+            caps=$(nvidia-smi --query-gpu=uuid --format=csv,noheader | sed "s/\$/ $number/") uncapped=""
         else
-            [ -f "$CONFIG" ] || { echo "nvidia-underclock: no cap given, and no $CONFIG; see the usage" >&2; exit 1; }
             caps=$(config_caps) || exit 1
+            uncapped=$(uncapped_gpus "$caps")
+            if [ -z "$caps" ]; then
+                echo "nvidia-underclock: $CONFIG has no cap for any GPU here; nothing changed. The GPUs:" >&2
+                indent <<< "$uncapped" >&2
+                exit 1
+            fi
         fi
         echo "Enabling NVIDIA underclocking..."
         while read -r uuid mhz; do lock "$uuid" "$mhz" || exit 1; done <<< "$caps"
+        if [ -n "$uncapped" ]; then
+            echo "No cap in $CONFIG, so left alone:"
+            indent <<< "$uncapped"
+        fi
         ;;
     disable)
         [ -z "$number" ] || usage
