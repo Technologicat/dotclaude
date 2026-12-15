@@ -16,10 +16,14 @@ Both live in Raven's venv:
 
 ```bash
 R=~/Documents/koodit/raven/.venv/bin
-$R/raven-arxiv-search -q 'au:Keskar AND ti:"sharp minima"' -o found.bib     # BibTeX, abstracts included
+$R/raven-arxiv-search -q 'au:Keskar AND ti:"sharp minima"' -o -            # BibTeX to stdout, abstracts included
 $R/raven-arxiv-download -o DIR 1609.04836                                    # or -b found.bib, every eprint in it
 pdftotext DIR/*.pdf paper.txt                                                # then grep it
 ```
+
+- **To read the metadata, print it**: `-o -` sends the BibTeX to stdout, for both `raven-arxiv-search` and
+  `raven-arxiv2bib`. Write a file (`-o found.bib`) only when something reads it afterwards, such as
+  `raven-arxiv-download -b`; without `-o`, the search writes `results.bib` in the working directory.
 
 - **The query is a boolean expression**: words and `"quoted phrases"`, `AND`, `OR`, `ANDNOT`, parentheses. A bare
   term searches the title and the abstract.
@@ -42,7 +46,11 @@ was taken out before the check found what the paper actually says.)
 
 ## When it is not on arXiv
 
-Books and journal-only papers need another route. Fetch the page or PDF and extract the text as above; some
+Books and journal-only papers need another route. For the bibliographic details of anything with a DOI, Crossref
+answers without a browser: `curl -s https://api.crossref.org/works/<DOI>` returns the title, authors, venue,
+volume, issue and pages as JSON. Only open-access papers and preprints can be read; there is no subscription.
+
+For the text, fetch the page or PDF and extract it as above; some
 publishers render text in ways that extract badly (a book's online edition split words apart, so a search for a
 section heading found nothing), and then say that the source could not be searched rather than paraphrasing it
 from memory.
