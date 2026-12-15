@@ -958,6 +958,14 @@ Note this composes with the docs-only exemption below: push at the seam either w
     so and exited 2, and `| tail -20` turned that into a green — a CI result reported as verified when
     nothing had been watched at all.)
 
+    **Exit 1 covers timeout as well as failure, so read which one it was before reporting red.** The last
+    lines say `gave up after 600s; … is 'in_progress'` for a timeout. Watch it again with
+    `--timeout 1800`; the run is still going and nothing has failed. The 600 s default has started to
+    fall short when GitHub's runners are short of capacity: on 2026-12-15 the Cython repos' wheel
+    matrices ran 6, 12 and 14 minutes on one-line workflow edits (pylu, python-wlsqm, pydgq), the
+    last two each held up by a single wheel-build job. The default stays as it is for now, while this
+    is watched (Juha, 2026-12-15).
+
     **After pushing a release tag, watch it with `--branch <tag>`, never `--sha`.** A tag run's `headSha`
     is the tagged commit — the same SHA as the branch run that already passed — so a SHA selects both and
     takes whichever is newer. That is normally the tag run, but a re-run of the branch workflow makes it
