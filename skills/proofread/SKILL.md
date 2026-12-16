@@ -69,7 +69,7 @@ The language fixes were most of the volume; these were most of the value. Every 
 ## Procedure
 
 Scripts are in `scripts/`. The LibreOffice ones need the system Python, which has `uno`: run them as
-`/usr/bin/python3 -I script.py`. Work in a scratch directory.
+`/usr/bin/python3 -I script.py` (the `libreoffice` skill has the details). Work in a scratch directory.
 
 1. **Export the text**: `soffice --headless -env:UserInstallation=file://$SCRATCH/profile --convert-to txt:Text
    --outdir $SCRATCH copy.odt` (on a copy; for a `.docx`, the same). The separate profile keeps a LibreOffice the
@@ -101,21 +101,11 @@ Scripts are in `scripts/`. The LibreOffice ones need the system Python, which ha
 7. **Deliver**: copy `out.odt` beside the original with the `-language-review` name, and keep the edit lists
    with the paper's own project (not in this public repository: they quote the manuscript).
 
-## What LibreOffice does that the scripts work around
+## The LibreOffice side
 
-Each of these cost a run to find out, and each is handled in `apply.py`. Worth knowing before changing it.
-
-- **A margin note over a range fails** in some documents, with `RuntimeException: no SwTextAttr inserted?`, and
-  the failed call still inserts a note. So the notes are point notes at the end of their anchor.
-- **Replacing a whole match flattens its formatting** to that of its first character: an italic *n* in
-  "(n = 12)" goes upright, a coloured run loses its colour. So a fix replaces only the tokens that differ.
-- **A removed note stays in the file if change recording is on**, as a tracked deletion. Remove notes with
-  `RecordChanges` off.
-- **Tracked deletions are still in the text a search sees**, which is why the cleanup of double spaces runs
-  last and skips anything inside a tracked change.
-- **`soffice` holds a pipe open.** If the script's output is piped through `tail` and the script dies, the
-  pipeline waits for the orphaned `soffice` until it is killed. `lo.office` starts it with no handle on stdout,
-  and stops it on the way out, error or not; redirect output to a file anyway.
+`apply.py` and `accepted.py` run on the `libreoffice` skill's `lo.py`, and work around what LibreOffice does to
+scripted edits: point notes rather than range notes, word-level replacements so formatting survives, targets
+chosen so no two overlap, the cleanup last. Read that skill before changing them.
 
 To change a review already delivered — corrections the authors confirm later, a note to withdraw — edit the
 lists and rerun from the original rather than patching the review copy: the rerun is five minutes, and the

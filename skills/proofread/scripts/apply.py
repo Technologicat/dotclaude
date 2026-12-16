@@ -15,7 +15,9 @@ import re
 import shutil
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script's directory off the path
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # -I leaves the script's directory off the path
+sys.path.insert(0, os.path.join(HERE, "..", "..", "libreoffice", "scripts"))  # lo.py, from the libreoffice skill
 import lo  # noqa: E402
 from edits import load_edits, norm  # noqa: E402
 from com.sun.star.util import DateTime  # noqa: E402

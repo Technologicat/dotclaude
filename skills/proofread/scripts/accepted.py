@@ -9,7 +9,9 @@ else, changed the text.
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # -I leaves the script's directory off the path
+sys.path.insert(0, os.path.join(HERE, "..", "..", "libreoffice", "scripts"))  # lo.py, from the libreoffice skill
 import lo  # noqa: E402
 
 scratch, src, out = sys.argv[1:4]
