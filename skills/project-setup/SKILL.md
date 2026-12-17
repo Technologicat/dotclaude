@@ -337,6 +337,14 @@ deleted. Again on PDM 2.28, adding `pycodestyle` to pyan.)
   keeps every existing pin and resolves only what changed. (pyan, 2026-10-06: plain `pdm lock` moved
   `build` 1.4.3 → 1.6.1 among a thousand changed lines; `--update-reuse` changed only the content hash,
   `pycodestyle` being locked already as a transitive dependency.)
+  - **Except after a `requires-python` change.** `--update-reuse` keeps the lock's *targets* too, and
+    those are written from `requires-python` when the lock is first made. Lowering the floor afterwards
+    leaves the lock targeting only the old range, and `pdm install` on the newly allowed Python refuses:
+    `None of the lock targets matches the current env … No compatible lock target found`. Relock with
+    `pdm lock --python ">=3.10"` (the new range), and check `[[metadata.targets]]` in the lock. A
+    plain-pip venv never reads the lock, so it will not reproduce this; only a PDM install on that
+    Python will. (spiritlevel, 2026-12-17: floor lowered from 3.11 to 3.10 after the first lock, and the
+    3.10 CI job was the first to notice.)
 - **Upgrading the tree is an act of its own**: a plain `pdm lock`, on purpose, as a pass with its own
   test run, and never folded into a commit that does something else. Small and frequent beats large and
   rare — the total breakage is about the same either way, but a batch of a week's upstream releases is
