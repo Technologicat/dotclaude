@@ -61,12 +61,14 @@ the `publish` job — before creating the GitHub release.
 
 **Then confirm the package actually arrived**, rather than inferring it from a green job — and ask the
 *simple* index, not the JSON API. `https://pypi.org/pypi/<package>/json` can serve stale data for a
-release it has not caught up with yet, which is exactly the moment you are asking; `/simple/` is always
-current. Hit during the fleet-wide Python 3.15 upgrade — Juha recalls it being mcpyrate or unpythonic,
+release it has not caught up with yet, which is exactly the moment you are asking; `/simple/` is fresher,
+though not instantly so. On 2026-12-17 spiritlevel 0.2.0 was missing from it just after a green `publish`,
+and present when asked again 30 seconds later with `Cache-Control: no-cache`; which of the two did it is
+not known, so the recipe sends the header, and a miss is worth one more try before it is believed. Hit during the fleet-wide Python 3.15 upgrade — Juha recalls it being mcpyrate or unpythonic,
 without being sure which, so take the behaviour as established and the project as incidental.
 
 ```bash
-curl -s -H 'Accept: application/vnd.pypi.simple.v1+json' https://pypi.org/simple/<package>/ \
+curl -s -H 'Cache-Control: no-cache' -H 'Accept: application/vnd.pypi.simple.v1+json' https://pypi.org/simple/<package>/ \
   | python3 -c "import json,sys; print('<version>' in json.load(sys.stdin)['versions'])"
 ```
 
