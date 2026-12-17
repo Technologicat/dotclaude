@@ -571,9 +571,7 @@ when the link carried an `#anchor`, so `[x](config.py)` pointing nowhere passed 
 the commonest kind of link. Fixed in Raven (`e6d1d082`), which turned up three broken
 links there. The trigger was mcpyrate, which has no checker: six links to test modules
 renamed when the tests were layered, and two same-document anchors whose headings live
-in another document. A shared version must also **skip indented code blocks**, not only
-fenced ones and inline code spans: a probe over mcpyrate's docs read
-`q[h[log](a[tree])]`, in an indented block, as a link. And it must **report a link that
+in another document. And it must **report a link that
 resolves outside the repository**, as Raven's now does (`f603f753`): a link into a
 sibling checkout (`../../../substrate-independent/glossary.md`) passed locally and in
 Raven's pre-push hook, and failed only in CI, the fleet sitting side by side on a dev
