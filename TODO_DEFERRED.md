@@ -486,96 +486,39 @@ Discovered during the `~/.claude` cloudification (2026-07-13).
 
 ## Add an internal-reference check to fleet CI
 
-*Cluster: ci · Cost: M · Gate: none — home decided 2026-12-17, see below · Filed: 2026-07-13 · See also: `pyan/tests/test_docs.py`, Raven's `scripts/check_doc_links.py`*
+*Cluster: ci · Cost: M · Gate: Raven needs three small decisions, below · Filed: 2026-07-13 · See also: `~/Documents/koodit/spiritlevel`*
 
-Fleet CI runs `ruff`, `cython-lint` and `pytest` — Python only. Nothing checks that
-the *docs* still refer to things that exist. This session found several instances of
-exactly that rot: a docstring in Raven giving a module path that no longer imports
-(`raven.common.tests.lanczos_visual_test`, missing the `image` component), and, in
-this repo before the cutover, cross-references to notes files that had been converted
-into skills.
+Docs rot in ways that pass every import, lint and test: a link to a file that has since
+moved, a table of contents behind its headings, a path in a docstring that no longer
+imports. The check has to be offline and deterministic, so it can block CI without ever
+going red for reasons unrelated to the commit.
 
-Wanted: a check that relative Markdown links resolve, and that file paths named in
-docs and docstrings exist. Offline and deterministic — no network, so it can be
-blocking without ever going red for reasons unrelated to the commit. That property is
-the whole point; an external link checker on push would fail on rate limits and 403s
-from CI runners, and a CI that cries wolf trains you to ignore it.
+**Built, as `spiritlevel`** (0.1.0 on PyPI, 2026-12-17): the fleet's repo for shared
+tooling of this kind, with the link checker as its first tool, `spiritlevel links`. It
+was lifted from Raven's `scripts/check_doc_links.py` and pyan's `tests/test_docs.py`.
+A repo of its own rather than this one, because contributors must be able to run the
+check CI runs on their branch (the outside PRs on mcpyrate are what started this), and
+projects may import it, as pyan's test does (Juha, 2026-12-17).
 
-**Part of this now exists in pyan, as a reference implementation** —
-`tests/test_docs.py`, added 2026-08-20. It checks the README's hand-maintained table
-of contents against the document's own headings (every heading listed, every entry
-resolving, and in document order), and that anchor links in the prose resolve too. It
-runs under `pytest`, so it needs no workflow change, and it is offline and
-deterministic as this item requires. It found two headings that had been missing from
-pyan's TOC since they were written, which is the failure mode exactly: adding a heading
-prompts nobody to update the list, so the drift is silent until a reader clicks.
+**Adopted** in mcpyrate and unpythonic (a CI step) and pyan (`tests/test_docs.py`
+calls `check_repo`). Each one's `CLAUDE.md` says CI now checks its docs.
 
-Two limits on reusing it as-is. It covers anchors only, not the relative-file-link and
-docstring-path half wanted above. And its heading and TOC parsing assume pyan's README
-format — Juha's note when it was written was that other projects would want this too,
-but that it depends on each README's format, so it is a starting point rather than a
-drop-in.
+**What is left:**
 
-**Raven has a second, more general one, in CI since 2026-10-01**: `scripts/check_doc_links.py`
-checks anchor links and tables of contents across every tracked Markdown file, including
-links into another document's headings, with per-document configuration of which TOCs are
-meant to be exhaustive — the format dependence above, made explicit. Its sibling
-`check_usage_paths.py` covers part of the docstring-path half: every `python -m raven...`
-in any tracked text must name a module that exists. Both are stdlib-only scripts run from
-the lint job rather than tests, so no test dependency is needed. Probably the better
-starting point for a fleet version than pyan's, but compare the two when this is picked up
-(Juha, 2026-10-01).
-
-**There are now two copies, which is what makes this worth doing rather than merely
-worth wanting** (2026-09-20). Raven has `scripts/check_doc_links.py`, whose five core
-functions are character-for-character pyan's, deliberately — the eventual shared module
-is a lift rather than a merge, and keeping them from drifting in the meantime is what
-preserves that. **So fix any bug in both copies**, which is already the standing
-instruction and has been exercised once: a link quoted inside an inline code span was
-read as a reference, found by Raven's corpus and ported back to pyan the same day.
-
-What the second copy taught, and what a shared version has to carry:
-
-- **Whether a TOC is meant to be exhaustive is per-document, not per-project.** pyan's
-  README is; Raven's component READMEs index their top-level sections and stop, so
-  requiring completeness of them reports twenty-odd faults that are all deliberate.
-  Raven's copy keeps a `COMPLETE_TOC` set for this, which is the shape the shared one
-  wants.
-- **The format-dependence Juha flagged turned out to be smaller than feared.** Raven's
-  148 tracked documents needed no parsing change at all — only the completeness policy
-  above and the code-span fix. So a shared module looks more achievable than this item
-  assumed in July.
-- **The two run differently, and that is fine.** pyan's is a pytest module; Raven's is a
-  `scripts/` checker run by hand, matching each project's existing convention. That is a
-  packaging question, not a logic one, and it is orthogonal to where the shared version
-  lives, decided below.
-
-**Decided 2026-12-17: the shared checker gets a repo of its own, published on PyPI**,
-listed in the fleet, set up per `NEW-MACHINE-SETUP.md` on all three machines. Nine repos
-need it, and nine copies would drift. The options were a copy per repo, a second
-SHA-pinned checkout of this repo in each workflow, a reusable composite action, or a
-package of its own. Juha first chose this repo, as infrastructure that travels with the
-fleet, and reversed that the same day on two constraints:
-
-- **Contributors must be able to run it.** The PRs from outside (a contributor's Codex
-  instance, on mcpyrate) are what motivated this, and a contributor should not have to
-  clone the harness repo to run the check CI will run on their branch. As a package it
-  is an ordinary dev dependency: `pdm install` provides it, the lock pins it, CI runs it
-  as it runs ruff.
-- **A project may want to import it**, as pyan's pytest form would. pyan has no
-  cross-file link checking at all; importing the shared version gives it that rather
-  than a separate fix.
-
-**Plain file links, found 2026-12-17.** Raven's copy checked that a file exists only
-when the link carried an `#anchor`, so `[x](config.py)` pointing nowhere passed —
-the commonest kind of link. Fixed in Raven (`e6d1d082`), which turned up three broken
-links there. The trigger was mcpyrate, which has no checker: six links to test modules
-renamed when the tests were layered, and two same-document anchors whose headings live
-in another document. And it must **report a link that
-resolves outside the repository**, as Raven's now does (`f603f753`): a link into a
-sibling checkout (`../../../substrate-independent/glossary.md`) passed locally and in
-Raven's pre-push hook, and failed only in CI, the fleet sitting side by side on a dev
-machine and nowhere else.
+- **Raven**, which still runs its own copy. Until it switches, **fix a checker bug in
+  both**. Three things to decide there:
+  - `scripts/gen_postprocessor_manual.py` imports `slugify` from the script, so that
+    its generated table of contents agrees with the checker; its test imports
+    `dangling_links`.
+  - The lint job's comment promises that the repository checks are stdlib-only and
+    need nothing installed.
+  - Raven's `CLAUDE.md` rule naming the script, `scripts/README.md`, and the deferred
+    item counting `check_doc_links` as the one checker with tests.
+- **The rest of the fleet**: run `spiritlevel links` there, fix what it finds, and add
+  it to CI. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
+- **The docstring-path half**: file paths and `python -m` paths named in docs and
+  docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
+  and generalized it would be `spiritlevel`'s second tool.
 
 Explicitly *not* in scope, having been considered and declined for now: external link
 checking (worth doing eventually, but on a schedule rather than on push), and
