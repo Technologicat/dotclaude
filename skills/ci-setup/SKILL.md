@@ -514,11 +514,14 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 [![codecov](https://codecov.io/gh/OWNER/REPO/branch/BRANCH/graph/badge.svg)](https://codecov.io/gh/OWNER/REPO)
 ![version on PyPI](https://img.shields.io/pypi/v/PACKAGE)
 ![PyPI package format](https://img.shields.io/pypi/format/PACKAGE)
-![dependency status](https://img.shields.io/librariesio/github/OWNER/REPO)
 ![license](https://img.shields.io/pypi/l/PACKAGE)
 ![open issues](https://img.shields.io/github/issues/OWNER/REPO)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 ```
+
+No dependency-status badge: the one the fleet used, `librariesio`, went dark when libraries.io shut down on
+2026-11-30 ([badges/shields#12320](https://github.com/badges/shields/issues/12320)), and was removed from
+every README on 2026-12-17.
 
 #### Three namespaces
 
