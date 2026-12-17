@@ -508,7 +508,14 @@ the local `scripts/tests/test_repository_checks.py`, Raven's CI test job running
 **What is left:**
 
 - **The rest of the fleet**: run `spiritlevel links` there, fix what it finds, and add
-  it to the test suite. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
+  it to the test suite. Surveyed 2026-12-17: every repo already checks clean; the pytest ones
+  (chandra, m97, grimoire, randomthought, this repo, and the Cython three) are being
+  done with `check_project` from spiritlevel 0.2.0.
+  - **pi-xray and pi-sidecars are skipped**: they are Node, and a project should stay
+    native to one language (Juha, 2026-12-17). A Node version of `spiritlevel` would
+    cover them; later, and it would need an npm account first.
+  - **substrate-independent** has no CI and no `pyproject.toml`, so a test there would
+    only ever run locally. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
 - **The docstring-path half**: file paths and `python -m` paths named in docs and
   docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
   and generalized it would be `spiritlevel`'s second tool.
