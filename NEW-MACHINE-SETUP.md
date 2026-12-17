@@ -921,11 +921,15 @@ The canonical dev-dependency block (editor tooling so Spacemacs finds jedi/epc/i
 
 ```bash
 fleet-pull spiritlevel
-pipx install --editable ~/Documents/koodit/spiritlevel
+pipx install --python python3.14 --editable ~/Documents/koodit/spiritlevel
 ```
 
 For running `spiritlevel links` by hand in any repository. Editable, so the command follows the
 checkout. A project that runs it in CI takes it as a dev dependency instead, and does not need this.
+
+The `--python` matters where the system Python is old: pipx otherwise builds the venv on it, which
+works only until the floor rises past it. Already on a machine with the wrong one, uninstall first —
+pipx 1.0 kept the old interpreter on `install --force` (seen 2026-12-17).
 
 ### Raven-specific
 
