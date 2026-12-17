@@ -514,8 +514,8 @@ the local `scripts/tests/test_repository_checks.py`, Raven's CI test job running
   - **pi-xray and pi-sidecars are skipped**: they are Node, and a project should stay
     native to one language (Juha, 2026-12-17). A Node version of `spiritlevel` would
     cover them; later, and it would need an npm account first.
-  - **substrate-independent** has no CI and no `pyproject.toml`, so a test there would
-    only ever run locally. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
+  - **substrate-independent** got CI of its own for this (2026-12-17), having had none:
+    `spiritlevel links`, the glossary checker and the scripts' tests. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
 - **The docstring-path half**: file paths and `python -m` paths named in docs and
   docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
   and generalized it would be `spiritlevel`'s second tool.
