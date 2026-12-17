@@ -229,7 +229,7 @@ floor moves to 3.11 in a following release, after the EOL date. 3.15 final is ex
 same time, so expect the two to be adjacent — resist the temptation to merge them.
 
 **That following release is now due**, and as of 2026-12-17 has not been made: all three still declare
-`>=3.10` and test it in CI. `spiritlevel` started on 3.10 to match and drops it in step with them,
+`>=3.10` and test it in CI. Not urgent: it goes into each project's next release (Juha, 2026-12-17). `spiritlevel` started on 3.10 to match and drops it in step with them,
 since a project whose CI still runs 3.10 cannot install a dev dependency that refuses it.
 
 ## Changelogs
