@@ -65,6 +65,9 @@ dev = [
 
     # Diagnostics
     "py-spy",                  # sampling profiler; attaches to a *running* process, no instrumentation
+
+    # `tests/test_docs.py`: the docs' links and tables of contents resolve.
+    "spiritlevel>=0.2.0",
 ]
 # The fleet dev baseline minus `build` and `coverage`: nothing here is packaged, and there is
 # no coverage job — the scripts are small enough that the test suite's own pass/fail is the
