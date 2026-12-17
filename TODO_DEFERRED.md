@@ -486,7 +486,7 @@ Discovered during the `~/.claude` cloudification (2026-07-13).
 
 ## Add an internal-reference check to fleet CI
 
-*Cluster: ci · Cost: M · Gate: the copy-vs-shared-checkout-vs-composite-action decision below · Filed: 2026-07-13 · See also: `pyan/tests/test_docs.py`*
+*Cluster: ci · Cost: M · Gate: none — home decided 2026-12-17, see below · Filed: 2026-07-13 · See also: `pyan/tests/test_docs.py`, Raven's `scripts/check_doc_links.py`*
 
 Fleet CI runs `ruff`, `cython-lint` and `pytest` — Python only. Nothing checks that
 the *docs* still refer to things that exist. This session found several instances of
@@ -547,13 +547,34 @@ What the second copy taught, and what a shared version has to carry:
   assumed in July.
 - **The two run differently, and that is fine.** pyan's is a pytest module; Raven's is a
   `scripts/` checker run by hand, matching each project's existing convention. That is a
-  packaging question, not a logic one, and it is orthogonal to the copy-vs-shared-checkout
-  decision this item is gated on.
+  packaging question, not a logic one, and it is orthogonal to where the shared version
+  lives, decided below.
 
-Design question to settle first: nine repos need this, and nine copies of a script
-will drift. Options are a copy per repo (simple, drifts), a second SHA-pinned checkout
-of this repo in each workflow (DRY, adds a cross-repo dependency), or a small reusable
-composite action. Decide before rolling out.
+**Decided 2026-12-17: the shared checker lives in this repo** (Juha: it travels with the
+fleet, and a checker is infrastructure shared across projects). Nine repos need it, and
+nine copies would drift. The options were a copy per repo, a second SHA-pinned checkout
+of this repo in each workflow, a reusable composite action, or a package of its own on
+PyPI. Still to work out when building it, raised in the same discussion:
+
+- **How a project's CI fetches it.** A second checkout of this repo, pinned by SHA, is
+  the obvious route. This repo is pushed to by any session at any moment, so a pin will
+  lag, and whether Dependabot can bump a checkout of a repo with no releases has not
+  been checked.
+- **How a contributor runs it locally**, without cloning this repo. The PRs from outside
+  (a contributor's Codex instance, on mcpyrate) are the case that motivated pushing on
+  this, and CI is where their branches get checked.
+- **pyan's pytest form** should import the shared module rather than keep its copy.
+  pyan has no cross-file link checking at all; adopting the shared version gives it that
+  rather than a separate fix.
+
+**Plain file links, found 2026-12-17.** Raven's copy checked that a file exists only
+when the link carried an `#anchor`, so `[x](config.py)` pointing nowhere passed —
+the commonest kind of link. Fixed in Raven (`e6d1d082`), which turned up three broken
+links there. The trigger was mcpyrate, which has no checker: six links to test modules
+renamed when the tests were layered, and two same-document anchors whose headings live
+in another document. A shared version must also **skip indented code blocks**, not only
+fenced ones and inline code spans: a probe over mcpyrate's docs read
+`q[h[log](a[tree])]`, in an indented block, as a link.
 
 Explicitly *not* in scope, having been considered and declined for now: external link
 checking (worth doing eventually, but on a schedule rather than on push), and
