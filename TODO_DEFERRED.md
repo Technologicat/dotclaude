@@ -574,7 +574,11 @@ links there. The trigger was mcpyrate, which has no checker: six links to test m
 renamed when the tests were layered, and two same-document anchors whose headings live
 in another document. A shared version must also **skip indented code blocks**, not only
 fenced ones and inline code spans: a probe over mcpyrate's docs read
-`q[h[log](a[tree])]`, in an indented block, as a link.
+`q[h[log](a[tree])]`, in an indented block, as a link. And it must **report a link that
+resolves outside the repository**, as Raven's now does (`f603f753`): a link into a
+sibling checkout (`../../../substrate-independent/glossary.md`) passed locally and in
+Raven's pre-push hook, and failed only in CI, the fleet sitting side by side on a dev
+machine and nowhere else.
 
 Explicitly *not* in scope, having been considered and declined for now: external link
 checking (worth doing eventually, but on a schedule rather than on push), and
