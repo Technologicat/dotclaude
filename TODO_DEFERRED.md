@@ -507,6 +507,17 @@ and Raven four; the rest of the fleet was clean.
 - **The docstring-path half**: file paths and `python -m` paths named in docs and
   docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
   and generalized it would be `spiritlevel`'s second tool.
+  Planned as the next session's work (Juha, 2026-12-17). To settle first:
+  - **Scope**: `python -m` paths only, as Raven's does, or file paths named in prose
+    too, the harder and noisier half.
+  - **Which packages count as the project's**, found without importing anything;
+    probably from `pyproject.toml`.
+  - **Raven's recorded limits carry over** rather than being relearned: existence only,
+    no `__main__`-guard check (six of its thirty-one paths are apps with none), and
+    console-script names left unchecked after a measurement found only false positives.
+    Both are in its docstring.
+  - When releasing it and adopting it at once, give PyPI a few minutes first: on
+    2026-12-17 the index lagged the upload by up to five minutes, for PDM and CI alike.
 - **pi-xray and pi-sidecars** are Node, and a project should stay native to one language
   (Juha, 2026-12-17). A Node version of `spiritlevel` would cover them; later, and it
   would need an npm account first.
