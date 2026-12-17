@@ -171,6 +171,9 @@ A titled release draws its name from the project's own well:
   and GitHub titles are chandra's shape: `## 0.3.0 — Midnight oil — 2026-11-24` in the changelog,
   `0.3.0 — Midnight oil` on GitHub, unquoted and unlinked.
 - **spiritlevel** — carpentry: square, plumb, true, scribe line, mortise and tenon (Juha, 2026-12-17).
+  0.1.0 *Plumb*; 0.2.0 *Try square*, the release adding the function a project's test calls in a `try`.
+  Headings and GitHub titles are chandra's shape: `## 0.2.0 — Try square — 2026-12-17`, and
+  `0.2.0 — Try square` on GitHub.
 - **pylu, pydgq, wlsqm** — no well chosen yet, so releases have gone out plain (`wlsqm 1.1.0`,
   `pylu v1.1.0`). An absence rather than a decision: nobody has thought of one. The question is open,
   and an untitled minor release is the moment it comes up.
