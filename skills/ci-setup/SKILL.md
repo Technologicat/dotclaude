@@ -519,6 +519,16 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 ```
 
+Then, after the badges, two lines every project on PyPI carries, worded identically across the fleet:
+
+```markdown
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
+
+We use [semantic versioning](https://semver.org/).
+```
+
+Raven and m97 carry the first only.
+
 No dependency-status badge: the one the fleet used, `librariesio`, went dark when libraries.io shut down on
 2026-11-30 ([badges/shields#12320](https://github.com/badges/shields/issues/12320)), and was removed from
 every README on 2026-12-17.
