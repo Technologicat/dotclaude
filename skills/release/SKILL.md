@@ -170,6 +170,7 @@ A titled release draws its name from the project's own well:
 - **m97** — night and owls: 0.1.0 *Night watch*, 0.2.0 *Owl post*, 0.3.0 *Midnight oil*. Headings
   and GitHub titles are chandra's shape: `## 0.3.0 — Midnight oil — 2026-11-24` in the changelog,
   `0.3.0 — Midnight oil` on GitHub, unquoted and unlinked.
+- **spiritlevel** — carpentry: square, plumb, true, scribe line, mortise and tenon (Juha, 2026-12-17).
 - **pylu, pydgq, wlsqm** — no well chosen yet, so releases have gone out plain (`wlsqm 1.1.0`,
   `pylu v1.1.0`). An absence rather than a decision: nobody has thought of one. The question is open,
   and an untitled minor release is the moment it comes up.
@@ -226,6 +227,10 @@ Live case: **Python 3.10 reaches EOL on 2026-10-31.** The three AST users (`mcpy
 `pyan`) are getting Python 3.15 support now, and each keeps `>=3.10` through that release. The
 floor moves to 3.11 in a following release, after the EOL date. 3.15 final is expected around the
 same time, so expect the two to be adjacent — resist the temptation to merge them.
+
+**That following release is now due**, and as of 2026-12-17 has not been made: all three still declare
+`>=3.10` and test it in CI. `spiritlevel` started on 3.10 to match and drops it in step with them,
+since a project whose CI still runs 3.10 cannot install a dev dependency that refuses it.
 
 ## Changelogs
 

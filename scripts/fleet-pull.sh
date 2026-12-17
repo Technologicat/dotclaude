@@ -68,6 +68,7 @@ PROJECTS=(
     "unpythonic             unpythonic"
     "raven                  raven"
     "chandra                chandra"
+    "spiritlevel            spiritlevel"
     "m97                    m97"
     "grimoire               grimoire"
     "randomthought          randomthought"

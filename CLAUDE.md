@@ -792,6 +792,9 @@ Active projects (✓ = has a CLAUDE.md config):
 - **mcpyrate** ✓ — syntactic macros for Python: `~/Documents/koodit/mcpyrate`
 - **unpythonic** ✓ — Python meets Lisp/Haskell: `~/Documents/koodit/unpythonic`
 
+**Shared tooling:**
+- **spiritlevel** ✓ — checks that a repository's docs and code still agree, starting with Markdown links and tables of contents (`spiritlevel links`): `~/Documents/koodit/spiritlevel`. New (2026-12-17). **The home for every small shared tool of this kind**, so that each does not get a repository of its own: a new tool is a module plus a subcommand. Projects take it as a dev dependency and run it in CI; its Python floor moves with mcpyrate, unpythonic and pyan.
+
 **Applications:**
 - **raven** ✓ — constellation of local-first NLP/scientific apps (DPG): `~/Documents/koodit/raven`
 - **chandra** ✓ — tools for working with ComfyUI metadata: `~/Documents/koodit/chandra`. Also the **reference project for the current pure-Python setup** — PDM flow, lint config, CI matrix, coverage + Codecov, and PyPI publishing via trusted publishing. Copy from here when starting a new pure-Python project. (A reference has to be one that is actually exercised: chandra is live, so its config cannot quietly rot the way a frozen example does.)

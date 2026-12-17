@@ -917,6 +917,16 @@ raven-server() {
 
 The canonical dev-dependency block (editor tooling so Spacemacs finds jedi/epc/importmagic via auto-activated pyvenv), lint config, and the PDM flow live in the `project-setup` skill — see it for the authoritative version.
 
+### spiritlevel on PATH
+
+```bash
+fleet-pull spiritlevel
+pipx install --editable ~/Documents/koodit/spiritlevel
+```
+
+For running `spiritlevel links` by hand in any repository. Editable, so the command follows the
+checkout. A project that runs it in CI takes it as a dev dependency instead, and does not need this.
+
 ### Raven-specific
 
 ```bash
