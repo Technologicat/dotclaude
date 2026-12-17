@@ -500,22 +500,15 @@ A repo of its own rather than this one, because contributors must be able to run
 check CI runs on their branch (the outside PRs on mcpyrate are what started this), and
 projects may import it, as pyan's test does (Juha, 2026-12-17).
 
-**Adopted** in mcpyrate and unpythonic (a CI step) and pyan (`tests/test_docs.py`
-calls `check_repo`). Each one's `CLAUDE.md` says CI now checks its docs.
+**Adopted** in mcpyrate, unpythonic and pyan, each in its test suite, which is where a
+regression gets caught (Juha, 2026-12-17); and in Raven, as a lint-job step plus a case in
+the local `scripts/tests/test_repository_checks.py`, Raven's CI test job running
+`raven/` only. Each one's `CLAUDE.md` says a Markdown-only push can now fail CI.
 
 **What is left:**
 
-- **Raven**, which still runs its own copy. Until it switches, **fix a checker bug in
-  both**. Three things to decide there:
-  - `scripts/gen_postprocessor_manual.py` imports `slugify` from the script, so that
-    its generated table of contents agrees with the checker; its test imports
-    `dangling_links`.
-  - The lint job's comment promises that the repository checks are stdlib-only and
-    need nothing installed.
-  - Raven's `CLAUDE.md` rule naming the script, `scripts/README.md`, and the deferred
-    item counting `check_doc_links` as the one checker with tests.
 - **The rest of the fleet**: run `spiritlevel links` there, fix what it finds, and add
-  it to CI. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
+  it to the test suite. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
 - **The docstring-path half**: file paths and `python -m` paths named in docs and
   docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
   and generalized it would be `spiritlevel`'s second tool.
