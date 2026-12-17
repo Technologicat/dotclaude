@@ -519,7 +519,7 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 ```
 
-Then, after the badges, two lines every project on PyPI carries, worded identically across the fleet:
+Then, after the badges, two lines, worded identically across the fleet:
 
 ```markdown
 For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
@@ -527,7 +527,10 @@ For my stance on AI contributions, see the [collaboration guidelines](https://gi
 We use [semantic versioning](https://semver.org/).
 ```
 
-Raven and m97 carry the first only.
+**The first goes in every fleet repository; the second in every one that has versions**, which is every
+Python project. A repository without versions has nothing for it to describe: pi-xray and pi-sidecars, which
+have no tags and no `package.json`. Both lines were missing from six READMEs until 2026-12-17, because
+this template did not have them (Juha).
 
 No dependency-status badge: the one the fleet used, `librariesio`, went dark when libraries.io shut down on
 2026-11-30 ([badges/shields#12320](https://github.com/badges/shields/issues/12320)), and was removed from
