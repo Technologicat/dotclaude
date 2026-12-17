@@ -144,7 +144,17 @@ while :; do
     # A failed poll is only a skipped look — the next one asks again — but it must not read as "no run yet".
     if STATUS=$(runs --jq "$SELECT.status"); then
         case "$STATUS" in
-            completed) break ;;
+            completed)
+                # The run list can still say `completed` for the previous attempt of a run that `gh run
+                # rerun` has just queued again, so ask the run itself before believing it. Seen 2026-12-17:
+                # a watch started straight after a rerun exited at once, with conclusion ''.
+                if ID=$(runs --jq "$SELECT.databaseId") &&
+                        NOW=$(gh run view "$ID" "${REPO_ARGS[@]}" --json status,conclusion \
+                              --jq '"\(.status) \(.conclusion // "")"') &&
+                        [ "${NOW%% *}" = completed ] && [ -n "${NOW#* }" ]; then
+                    break
+                fi
+                NOTE="completed by the run list, not yet by the run (a re-run starting?)" ;;
             null|"") NOTE="no run yet" ;;
             *) NOTE="$STATUS" ;;
         esac
