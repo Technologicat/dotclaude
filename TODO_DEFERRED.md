@@ -550,22 +550,21 @@ What the second copy taught, and what a shared version has to carry:
   packaging question, not a logic one, and it is orthogonal to where the shared version
   lives, decided below.
 
-**Decided 2026-12-17: the shared checker lives in this repo** (Juha: it travels with the
-fleet, and a checker is infrastructure shared across projects). Nine repos need it, and
-nine copies would drift. The options were a copy per repo, a second SHA-pinned checkout
-of this repo in each workflow, a reusable composite action, or a package of its own on
-PyPI. Still to work out when building it, raised in the same discussion:
+**Decided 2026-12-17: the shared checker gets a repo of its own, published on PyPI**,
+listed in the fleet, set up per `NEW-MACHINE-SETUP.md` on all three machines. Nine repos
+need it, and nine copies would drift. The options were a copy per repo, a second
+SHA-pinned checkout of this repo in each workflow, a reusable composite action, or a
+package of its own. Juha first chose this repo, as infrastructure that travels with the
+fleet, and reversed that the same day on two constraints:
 
-- **How a project's CI fetches it.** A second checkout of this repo, pinned by SHA, is
-  the obvious route. This repo is pushed to by any session at any moment, so a pin will
-  lag, and whether Dependabot can bump a checkout of a repo with no releases has not
-  been checked.
-- **How a contributor runs it locally**, without cloning this repo. The PRs from outside
-  (a contributor's Codex instance, on mcpyrate) are the case that motivated pushing on
-  this, and CI is where their branches get checked.
-- **pyan's pytest form** should import the shared module rather than keep its copy.
-  pyan has no cross-file link checking at all; adopting the shared version gives it that
-  rather than a separate fix.
+- **Contributors must be able to run it.** The PRs from outside (a contributor's Codex
+  instance, on mcpyrate) are what motivated this, and a contributor should not have to
+  clone the harness repo to run the check CI will run on their branch. As a package it
+  is an ordinary dev dependency: `pdm install` provides it, the lock pins it, CI runs it
+  as it runs ruff.
+- **A project may want to import it**, as pyan's pytest form would. pyan has no
+  cross-file link checking at all; importing the shared version gives it that rather
+  than a separate fix.
 
 **Plain file links, found 2026-12-17.** Raven's copy checked that a file exists only
 when the link carried an `#anchor`, so `[x](config.py)` pointing nowhere passed —
