@@ -484,41 +484,32 @@ app, and it's the one *without* a reproducible-build lockfile.
 
 Discovered during the `~/.claude` cloudification (2026-07-13).
 
-## Add an internal-reference check to fleet CI
+## spiritlevel: paths named in docs and docstrings, and a Node version
 
-*Cluster: ci · Cost: M · Gate: Raven needs three small decisions, below · Filed: 2026-07-13 · See also: `~/Documents/koodit/spiritlevel`*
+*Cluster: ci · Cost: M · Gate: none · Filed: 2026-07-13 · See also: `~/Documents/koodit/spiritlevel`*
 
 Docs rot in ways that pass every import, lint and test: a link to a file that has since
 moved, a table of contents behind its headings, a path in a docstring that no longer
 imports. The check has to be offline and deterministic, so it can block CI without ever
 going red for reasons unrelated to the commit.
 
-**Built, as `spiritlevel`** (0.1.0 on PyPI, 2026-12-17): the fleet's repo for shared
-tooling of this kind, with the link checker as its first tool, `spiritlevel links`. It
-was lifted from Raven's `scripts/check_doc_links.py` and pyan's `tests/test_docs.py`.
-A repo of its own rather than this one, because contributors must be able to run the
-check CI runs on their branch (the outside PRs on mcpyrate are what started this), and
-projects may import it, as pyan's test does (Juha, 2026-12-17).
-
-**Adopted** in mcpyrate, unpythonic and pyan, each in its test suite, which is where a
-regression gets caught (Juha, 2026-12-17); and in Raven, as a lint-job step plus a case in
-the local `scripts/tests/test_repository_checks.py`, Raven's CI test job running
-`raven/` only. Each one's `CLAUDE.md` says a Markdown-only push can now fail CI.
+**The link half is done**, as `spiritlevel` (0.2.0 on PyPI, 2026-12-17), the fleet's repo
+for shared tooling of this kind: `spiritlevel links`, and `check_project` for a project's
+own test suite. A repo of its own rather than this one, because contributors must be able
+to run the check CI runs on their branch (the outside PRs on mcpyrate are what started
+this), and projects import it (Juha, 2026-12-17). Every fleet repo but pi-xray and
+pi-sidecars runs it in CI, most in the test suite, which is where a regression gets caught
+(Juha, 2026-12-17). On first contact, mcpyrate had eleven broken links, unpythonic thirteen
+and Raven four; the rest of the fleet was clean.
 
 **What is left:**
 
-- **The rest of the fleet**: run `spiritlevel links` there, fix what it finds, and add
-  it to the test suite. Surveyed 2026-12-17: every repo already checks clean; the pytest ones
-  (chandra, m97, grimoire, randomthought, this repo, and the Cython three) are being
-  done with `check_project` from spiritlevel 0.2.0.
-  - **pi-xray and pi-sidecars are skipped**: they are Node, and a project should stay
-    native to one language (Juha, 2026-12-17). A Node version of `spiritlevel` would
-    cover them; later, and it would need an npm account first.
-  - **substrate-independent** got CI of its own for this (2026-12-17), having had none:
-    `spiritlevel links`, the glossary checker and the scripts' tests. On first contact, mcpyrate had eleven broken links and unpythonic thirteen.
 - **The docstring-path half**: file paths and `python -m` paths named in docs and
   docstrings exist. Raven's `scripts/check_usage_paths.py` covers `python -m raven...`,
   and generalized it would be `spiritlevel`'s second tool.
+- **pi-xray and pi-sidecars** are Node, and a project should stay native to one language
+  (Juha, 2026-12-17). A Node version of `spiritlevel` would cover them; later, and it
+  would need an npm account first.
 
 Explicitly *not* in scope, having been considered and declined for now: external link
 checking (worth doing eventually, but on a schedule rather than on push), and
