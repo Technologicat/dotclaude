@@ -529,7 +529,7 @@ We use [semantic versioning](https://semver.org/).
 
 **The first goes in every fleet repository; the second in every one that has versions**, which is every
 Python project. A repository without versions has nothing for it to describe: pi-xray and pi-sidecars, which
-have no tags and no `package.json`. Both lines were missing from six READMEs until 2026-12-17, because
+have no tags and no `package.json`; the first tag or version number is when one of them gets the line. Both lines were missing from six READMEs until 2026-12-17, because
 this template did not have them (Juha).
 
 No dependency-status badge: the one the fleet used, `librariesio`, went dark when libraries.io shut down on
