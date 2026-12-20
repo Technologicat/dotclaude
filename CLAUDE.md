@@ -842,6 +842,10 @@ The corresponding follow-on is that anything reading AST fields needs an audit p
 # Development conventions
 
 - **Setting up a new project or modernizing a build system:** use the `project-setup` skill (pure-Python PDM flow, Cython/meson-python editable-install setup, PEP 639 license metadata, canonical lint/style config). For CI and coverage specifics, the `ci-setup` skill.
+- **No telemetry.** The fleet does not watch who uses its software or for what; the licences already say "do what you
+  like". It bites when choosing and configuring libraries, some of which report usage by default: switch theirs off
+  where they have a switch, and say so at the place it is switched. (Raven turns chromadb's off. Hugging Face's Xet
+  downloads report by default, off with `HF_HUB_DISABLE_TELEMETRY=1`; found 2026-12-20 in Kokkoro's stack.)
 - **Lockfile policy:** libraries don't commit `pdm.lock`, apps do. Full rationale and fleet classification in the `project-setup` skill under "Lockfile policy".
 - **Don't stay on an old version without a reason, and write the reason at the pin.** A dependency pin or floor that lags the current release wants one of three justifications: **(a)** the new version doesn't work, **(b)** it isn't compatible with the rest of the dependency tree, or **(c)** moving to it needs porting work that isn't affordable right now. Absent one of those, take the new version — in the CI pins, the lockfile and the floors alike, a floor being a claim about what we *test* rather than about the oldest release we would support.
   - **(c) is the one that actually recurs, and the one most often left unwritten**, because at the moment of deferring it the reason feels too obvious to need saying. It stops being obvious within the week.
