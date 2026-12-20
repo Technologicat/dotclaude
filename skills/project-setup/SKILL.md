@@ -369,6 +369,48 @@ Cython projects add on top:
 
 ---
 
+## When `pdm lock` stalls, or finishes with ancient versions
+
+**A PDM lock holds one version of each package for every Python in its targets**, and the targets default to
+`requires-python`. pip resolves for the one interpreter in front of it; PDM resolves for the whole range at once. So
+a dependency whose own `requires_python` does not cover the project's whole range cannot be locked at that release,
+and PDM looks for an older one. Three shapes, the first one silent:
+
+- **A ceiling in a dependency, none in the project.** spaCy 3.8.21 (and its thinc and blis) declare `<3.16`; a
+  project with `>=3.11` asks the lock to cover 3.16 and later too, which only releases predating the ceiling fit.
+  The lock *finishes*, with spaCy 3.8.2 and, through its thinc, numpy 2.0.2, and nothing says why. Fix: give the
+  project the same ceiling, with a comment naming whose it is, so it moves when theirs does.
+  - **Our own `mcpyrate` and `unpythonic` declare such ceilings**, being AST users tested against a known set of
+    Pythons. Any PDM project depending on them without a ceiling of its own meets this.
+- **A hole in a dependency.** Every torchvision release declares `!=3.14.1,>=3.10`, so no release fits a range
+  containing 3.14.1, and PDM backtracks through all of them: stopped after 41 minutes (Kokkoro, 2026-12-20).
+  `requires-python` is the wrong place to exclude one patch release of the interpreter from the whole project;
+  exclude it from the *lock's* targets instead, `pdm lock --python ">=3.11,<3.16,!=3.14.1"`.
+- **A floor rising inside the range.** numpy 2.5 needs 3.12, so a lock that also covers 3.11 holds numpy 2.4 for
+  every Python, and 2.4 has no 3.15 wheels: the install builds numpy from source on the newest Python. Fix: lock the
+  range in parts, each resolved on its own, in one lockfile:
+
+      pdm lock --python "==3.11.*"
+      pdm lock --python ">=3.12,<3.16,!=3.14.1" --append
+
+  That lock finished in 135 seconds (Kokkoro, 2026-12-20), against the stall above. Where the lock is not committed,
+  the recipe belongs in the README's setup instructions, since every contributor's first `pdm install` would otherwise
+  make its own lock and stall.
+
+**Diagnose from the verbose log**, `pdm lock -v > lock.log 2>&1`, while it runs or after stopping it:
+
+- **The backtracking package dominates the log.** In the torchvision case 3001 of 10040 lines named it, walking back
+  through releases as `Adding requirement numpy(from torchvision 0.15.1)`, `0.15.2`, …
+- **The silent case shows as `PackageWarning: Skipping numpy@2.5.5 because it requires Python>=3.12 but the lock
+  targets to work with Python<3.16,>=3.11`.** These are printed for a few releases per package, not for every one,
+  so count them by package (`grep -o "Skipping [A-Za-z0-9_.-]*@" lock.log | sort | uniq -c`) rather than reading
+  the totals as the size of the problem.
+- **Then check the result, not just that it finished:** `[[metadata.targets]]` in the lock, and the versions of the
+  packages that matter against their latest releases. A lock that finished with a two-year-old spaCy is the first
+  shape above.
+
+---
+
 ## Lockfile policy
 
 Whether to commit `pdm.lock` depends on what the project *is*, not what build
