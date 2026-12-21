@@ -519,13 +519,17 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 ```
 
-Then, after the badges, two lines, worded identically across the fleet:
+Then the project's own introduction, and after it two lines, worded identically across the fleet:
 
 ```markdown
 For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 
 We use [semantic versioning](https://semver.org/).
 ```
+
+**The order is badges, introduction, these two lines** (Juha, 2026-12-21): the badges first, since that is where
+people look for them; then what the project is, which is what a reader came for; and these two as a footer to the
+opening, before the table of contents or the first section.
 
 **The first goes in every fleet repository; the second in every one that has versions**, which is every
 Python project. A repository without versions has nothing for it to describe: pi-xray and pi-sidecars, which
