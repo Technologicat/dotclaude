@@ -504,13 +504,19 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 3. Copy the upload token
 4. Add as `CODECOV_TOKEN` in GitHub repo Settings → Secrets and variables → Actions
 
-### README badges
+### README opening: title, tagline, badges, introduction, two lines
+
+```markdown
+# PROJECT
+
+TAGLINE
+```
 
 ```markdown
 ![100% Python](https://img.shields.io/github/languages/top/OWNER/REPO)
 ![supported language versions](https://img.shields.io/pypi/pyversions/PACKAGE)
 ![supported implementations](https://img.shields.io/pypi/implementation/PACKAGE)
-![CI status](https://img.shields.io/github/actions/workflow/status/OWNER/REPO/tests.yml?branch=BRANCH)
+![CI status](https://img.shields.io/github/actions/workflow/status/OWNER/REPO/ci.yml?branch=BRANCH)
 [![codecov](https://codecov.io/gh/OWNER/REPO/branch/BRANCH/graph/badge.svg)](https://codecov.io/gh/OWNER/REPO)
 ![version on PyPI](https://img.shields.io/pypi/v/PACKAGE)
 ![PyPI package format](https://img.shields.io/pypi/format/PACKAGE)
@@ -519,19 +525,31 @@ The `omit` config applies even when the CLI uses `--source=.` (or any other over
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 ```
 
-Then the project's own introduction, and after it two lines, worded identically across the fleet:
+Then the project's longer introduction, if it has one, and after it two lines, worded identically across the fleet:
 
 ```markdown
-For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
-
 We use [semantic versioning](https://semver.org/).
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 ```
 
-**The order is badges, introduction, these two lines** (Juha, 2026-12-21): the badges first, since that is where
-people look for them; then what the project is, which is what a reader came for; and these two as a footer to the
-opening, before the table of contents or the first section.
+**The order** (Juha, 2026-12-21):
 
-**The first goes in every fleet repository; the second in every one that has versions**, which is every
+- **Badges first**, since that is where people look for them. A one-line tagline may sit above them; anything longer
+  goes below, so that it does not push the badges down.
+- **Then what the project is**: the longer introduction, which is optional.
+- **Then the two lines**, before the table of contents or the first section. Semantic versioning first: how to read
+  the version number is what a user more likely wants to know, and who or what wrote the code is no major concern.
+
+**Every project has a tagline, and it is the GitHub repository description**, kept word for word the same,
+so that one source serves both (decided 2026-12-21). The descriptions were already written as taglines.
+
+- No Python range in it (the pyversions badge says that, and keeps itself current), and no trailing full stop.
+- A verb phrase is in the imperative, as a PEP 257 docstring's first line is: *Check that a repository's docs and code
+  still agree with each other*.
+- Change the description with `gh repo edit OWNER/REPO --description "…"`, under the maintainer's name, so ask first.
+
+**The collaboration line goes in every fleet repository; the versioning line in every one that has versions**, which is every
 Python project. A repository without versions has nothing for it to describe: pi-xray and pi-sidecars, which
 have no tags and no `package.json`; the first tag or version number is when one of them gets the line. Both lines were missing from six READMEs until 2026-12-17, because
 this template did not have them (Juha).
