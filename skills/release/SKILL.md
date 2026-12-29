@@ -86,6 +86,17 @@ Check `pyproject.toml` for local file-path dependencies (`file:///...`). PyPI re
 
 becomes `2.2.1` if only fixes landed, `2.3.0` if features did, or `3.0.0` on a breaking change. Renumber the heading to match reality; don't inherit the guess.
 
+**After every edit to the version, re-run the project's editable install before running anything locally**,
+as its `CLAUDE.md` gives it: `pdm install` in the PDM projects, and in the three Cython ones
+`pdm run python -m pip install --no-build-isolation -e .`. An editable install records the version in its
+metadata when it is installed, and editing `pyproject.toml` does not update it. Applies to the release edit
+and to the post-release `.dev0` bump alike.
+- **Where it bites:** code that reads its own version from the metadata reports the old one —
+  spiritlevel's, chandra's and randomthought's `__version__` — and m97's `test_version_matches_metadata`
+  fails with `assert '0.5.0' == '0.4.1.dev0'` (2026-12-29, during the 0.5.0 release).
+- **CI is not affected**, since it installs fresh. So only a local run trips on it, and it looks like a
+  broken release commit when it is a stale install.
+
 **Support for a new Python version is a feature — so it makes the release a minor one**, even
 when the diff is a CI matrix entry and a classifier. What the user gets is a version of the
 interpreter they can now run the project on, which is exactly the kind of thing they upgrade to
@@ -202,7 +213,7 @@ title, or dropping the `v`.
 
 ## Post-release
 
-Bump the version to `X.Y.Z-dev` in source, and add the next changelog stub — "(in progress)", with "*No user-visible changes yet.*" under it. Commit and push.
+Bump the version to `X.Y.Z-dev` in source, and add the next changelog stub — "(in progress)", with "*No user-visible changes yet.*" under it. Re-run the editable install (see "Settle the version number" above), commit and push.
 
 Do this immediately after tagging, rather than at the start of the next release: it means the next bugfix already has somewhere to write its changelog entry, which is what keeps entries getting written while the context is fresh instead of reconstructed from `git log` months later.
 
