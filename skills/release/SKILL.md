@@ -187,6 +187,9 @@ A titled release draws its name from the project's own well:
   0.1.0 *Plumb*; 0.2.0 *Try square*, the release adding the function a project's test calls in a `try`.
   Headings and GitHub titles are chandra's shape: `## 0.2.0 — Try square — 2026-12-17`, and
   `0.2.0 — Try square` on GitHub.
+- **grimoire** — spellcraft: magic words, incantations, books of spells (Juha, 2026-12-29). 0.1.0
+  *Words of power*, the first release: a lorebook gives a model the meaning of your own terms. Headings and
+  GitHub titles are m97's shape: `## 0.1.0 — Words of power — 2026-12-29`, and `0.1.0 — Words of power`.
 - **pylu, pydgq, wlsqm** — no well chosen yet, so releases have gone out plain (`wlsqm 1.1.0`,
   `pylu v1.1.0`). An absence rather than a decision: nobody has thought of one. The question is open,
   and an untitled minor release is the moment it comes up.
