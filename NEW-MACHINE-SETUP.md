@@ -655,6 +655,7 @@ ln -s ~/.claude/scripts/nvidia-underclock.sh ~/.local/bin/nvidia-underclock
 ln -s ~/.claude/scripts/cpu-powercap.sh ~/.local/bin/cpu-powercap
 ln -s ~/.claude/scripts/pin-gpu.sh ~/.local/bin/pin-gpu
 ln -s ~/.claude/scripts/wx ~/.local/bin/wx
+ln -s ~/.claude/scripts/bit-status ~/.local/bin/bit-status
 ln -s ~/Documents/koodit/substrate-independent/scripts/cc-log-extract.py ~/.local/bin/cc-log-extract
 ```
 
