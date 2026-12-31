@@ -72,6 +72,7 @@ PROJECTS=(
     "m97                    m97"
     "grimoire               grimoire"
     "randomthought          randomthought"
+    "fireworks              fireworks"
     "pi-xray                pi-xray"
     "pi-sidecars            pi-sidecars"
     "substrate-independent  substrate-independent"
