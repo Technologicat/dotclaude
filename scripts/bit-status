@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Is a Back in Time backup still working, and where is it?
+#
+#   bit-status          # sample for 5 s
+#   bit-status -i 30    # sample for 30 s, for a phase that moves slowly
+#
+# Exit status: 0 if the backup did something during the sample, 1 if it did nothing, 2 if no Back in
+# Time rsync is running at all. A 1 is not proof of a hang: a slow phase on a spinning disk can sit
+# still for a few seconds, so take a longer sample before concluding anything.
+#
+# Which rsync is which. A local rsync is three processes, and `ps` shows them with identical command
+# lines. Their parentage tells them apart:
+#
+#   sender     the one Back in Time started; reads the source tree.
+#   generator  its child; walks the destination and the --link-dest snapshot, decides what to send,
+#              and hard-links files that have not changed. This is the slow phase in an incremental
+#              backup, and it reads metadata rather than file contents, so it moves few bytes.
+#   receiver   the generator's child; writes the files that did change.
+#
+# They are picked out of other rsyncs on the machine by `--out-format=BACKINTIME:`, which Back in Time
+# passes and nothing else does. With a remote (SSH) target, only the sender runs on this machine.
+
+set -u
+
+interval=5
+while getopts "i:h" opt; do
+    case $opt in
+        i) interval=$OPTARG ;;
+        h) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) exit 2 ;;
+    esac
+done
+
+is_bit_rsync() {  # pid
+    tr '\0' '\n' < "/proc/$1/cmdline" 2>/dev/null | grep -q '^--out-format=BACKINTIME:'
+}
+
+last_arg() {  # pid -> the destination, rsync's last argument
+    tr '\0' '\n' < "/proc/$1/cmdline" 2>/dev/null | tail -n 1
+}
+
+# Bytes that actually reached or left a disk, which is what a disk-bound backup is limited by.
+phys() {  # pid field (read_bytes or write_bytes)
+    awk -v k="$2:" '$1 == k {print $2}' "/proc/$1/io" 2>/dev/null
+}
+
+# Total bytes read and written, logical and physical alike: any change means it did something.
+io_total() {  # pid
+    awk '/^(rchar|wchar|read_bytes|write_bytes):/ {s += $2} END {print s + 0}' "/proc/$1/io" 2>/dev/null
+}
+
+cpu_ticks() {  # pid -> utime + stime
+    local stat
+    stat=$(cat "/proc/$1/stat" 2>/dev/null) || { echo 0; return; }
+    stat=${stat##*) }                  # drop "pid (comm) ", comm being free to contain spaces
+    read -r -a f <<< "$stat"
+    echo $(( f[11] + f[12] ))          # fields 14 and 15 of the full line
+}
+
+# The deepest path the process holds open: the directory it is walking, or the file it is copying.
+open_path() {  # pid
+    local fd p best=""
+    for fd in /proc/"$1"/fd/*; do
+        p=$(readlink "$fd" 2>/dev/null) || continue
+        [[ $p == /* && $p != /dev/* ]] || continue
+        (( ${#p} > ${#best} )) && best=$p
+    done
+    echo "$best"
+}
+
+# A path inside a snapshot, shown as the source path it backs up:
+# <root>/<snapshot>/backup/home/... -> /home/...
+source_path() {  # path root
+    local p=$1 root=$2 rest
+    [[ -n $root && $p == "$root"/* ]] || { echo "$p"; return; }
+    rest=${p#"$root"/}                 # <snapshot>/backup/...
+    rest=${rest#*/}                    # backup/...
+    if [[ $rest == backup/* ]]; then echo "/${rest#backup/}"; elif [[ $rest == backup ]]; then echo /; else echo "$p"; fi
+}
+
+senders=()
+for p in $(pgrep -x rsync); do
+    is_bit_rsync "$p" || continue
+    parent=$(ps -o comm= -p "$(ps -o ppid= -p "$p" | tr -d ' ')" 2>/dev/null)
+    [[ $parent == rsync ]] || senders+=("$p")
+done
+
+if (( ${#senders[@]} == 0 )); then
+    echo "No Back in Time rsync is running."
+    exit 2
+fi
+
+status=1
+for s in "${senders[@]}"; do
+    g=$(pgrep -P "$s" -x rsync | head -n 1)
+    r=${g:+$(pgrep -P "$g" -x rsync | head -n 1)}
+    dest=$(last_arg "$s")
+    # The snapshots sit side by side: <root>/new_snapshot/backup, <root>/20261218-165819-149/backup.
+    root=$(dirname "$(dirname "$dest")")
+
+    echo "Back in Time backup into $dest"
+    echo "running for $(ps -o etime= -p "$s" | tr -d ' '), sampling for ${interval} s..."
+
+    declare -A io0 cpu0 path0 rd0 wr0 paths
+    for p in $s $g $r; do
+        io0[$p]=$(io_total "$p"); cpu0[$p]=$(cpu_ticks "$p"); path0[$p]=$(open_path "$p")
+        rd0[$p]=$(phys "$p" read_bytes); wr0[$p]=$(phys "$p" write_bytes)
+    done
+    sleep "$interval"
+
+    echo
+    printf '%-10s %8s %-5s %10s %10s %10s  %s\n' role pid state read/s write/s cpu-ticks waiting-in
+    moved=0
+    for role in sender generator receiver; do
+        case $role in sender) p=$s ;; generator) p=${g:-} ;; receiver) p=${r:-} ;; esac
+        if [[ -z $p || ! -d /proc/$p ]]; then
+            printf '%-10s %8s  (not running here: finished, or a remote target)\n' "$role" -
+            continue
+        fi
+        rd=$(( ($(phys "$p" read_bytes) - ${rd0[$p]}) / interval ))
+        wr=$(( ($(phys "$p" write_bytes) - ${wr0[$p]}) / interval ))
+        printf '%-10s %8s %-5s %10s %10s %10s  %s\n' "$role" "$p" \
+            "$(ps -o stat= -p "$p" | tr -d ' ')" \
+            "$(numfmt --to=iec --suffix=B "$rd")" "$(numfmt --to=iec --suffix=B "$wr")" \
+            "$(( $(cpu_ticks "$p") - ${cpu0[$p]} ))" \
+            "$(cat "/proc/$p/wchan" 2>/dev/null)"
+        path=$(open_path "$p")
+        if [[ $(io_total "$p") != "${io0[$p]}" || $(cpu_ticks "$p") != "${cpu0[$p]}" || $path != "${path0[$p]}" ]]; then
+            moved=1
+        fi
+        paths[$role]=$(source_path "$path" "$root")
+    done
+
+    echo
+    for role in sender generator receiver; do
+        [[ -n ${paths[$role]:-} ]] && printf '%-10s at %s\n' "$role" "${paths[$role]}"
+    done
+    echo
+    if (( moved )); then
+        echo "It is working: it read, wrote, used CPU or moved on during the sample."
+        status=0
+    else
+        echo "No activity in ${interval} s. Not necessarily hung: try a longer sample, e.g. -i 60."
+    fi
+    unset io0 cpu0 path0 rd0 wr0 paths
+done
+exit $status
