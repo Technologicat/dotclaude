@@ -5,7 +5,7 @@
 #   bit-status -i 30    # sample for 30 s, for a phase that moves slowly
 #
 # Exit status: 0 if the backup did something during the sample, 1 if it did nothing, 2 if no Back in
-# Time rsync is running at all. A 1 is not proof of a hang: a slow phase on a spinning disk can sit
+# Time rsync is running at all, which includes one that ended during the sample. A 1 is not proof of a hang: a slow phase on a spinning disk can sit
 # still for a few seconds, so take a longer sample before concluding anything.
 #
 # Which rsync is which. A local rsync is three processes, and `ps` shows them with identical command
@@ -61,6 +61,7 @@ cpu_ticks() {  # pid -> utime + stime
 open_path() {  # pid
     local fd p best=""
     for fd in /proc/"$1"/fd/*; do
+        [[ $fd == */fd/[12] ]] && continue   # stdout and stderr: a log file at most, never the work
         p=$(readlink "$fd" 2>/dev/null) || continue
         [[ $p == /* && $p != /dev/* ]] || continue
         (( ${#p} > ${#best} )) && best=$p
@@ -90,7 +91,7 @@ if (( ${#senders[@]} == 0 )); then
     exit 2
 fi
 
-status=1
+status=2   # lowered to 1 by a backup that sat still, to 0 by one that moved
 for s in "${senders[@]}"; do
     g=$(pgrep -P "$s" -x rsync | head -n 1)
     r=${g:+$(pgrep -P "$g" -x rsync | head -n 1)}
@@ -99,33 +100,48 @@ for s in "${senders[@]}"; do
     root=$(dirname "$(dirname "$dest")")
 
     echo "Back in Time backup into $dest"
-    echo "running for $(ps -o etime= -p "$s" | tr -d ' '), sampling for ${interval} s..."
+    echo "running for $(ps -o etime= -p "$s" | tr -d ' '), sampling for ${interval} s (-i SECONDS to change)..."
 
+    # A process that ends at any point from here on is reported as ended, never read as zeros: the
+    # counters of a vanished pid come back empty, and a difference against them would be garbage.
     declare -A io0 cpu0 path0 rd0 wr0 paths
     for p in $s $g $r; do
-        io0[$p]=$(io_total "$p"); cpu0[$p]=$(cpu_ticks "$p"); path0[$p]=$(open_path "$p")
         rd0[$p]=$(phys "$p" read_bytes); wr0[$p]=$(phys "$p" write_bytes)
+        io0[$p]=$(io_total "$p"); cpu0[$p]=$(cpu_ticks "$p"); path0[$p]=$(open_path "$p")
+        [[ -n ${rd0[$p]} && -n ${wr0[$p]} ]] || unset "rd0[$p]"   # ended before the first reading
     done
     sleep "$interval"
+
+    if [[ ! -d /proc/$s ]]; then
+        echo
+        echo "The backup ended during the sample. Back in Time's log says whether it succeeded."
+        unset io0 cpu0 path0 rd0 wr0 paths
+        continue
+    fi
 
     echo
     printf '%-10s %8s %-5s %10s %10s %10s  %s\n' role pid state read/s write/s cpu-ticks waiting-in
     moved=0
     for role in sender generator receiver; do
         case $role in sender) p=$s ;; generator) p=${g:-} ;; receiver) p=${r:-} ;; esac
-        if [[ -z $p || ! -d /proc/$p ]]; then
-            printf '%-10s %8s  (not running here: finished, or a remote target)\n' "$role" -
+        if [[ -z $p ]]; then
+            printf '%-10s %8s  (not running here: finishing up, or a remote target)\n' "$role" -
             continue
         fi
-        rd=$(( ($(phys "$p" read_bytes) - ${rd0[$p]}) / interval ))
-        wr=$(( ($(phys "$p" write_bytes) - ${wr0[$p]}) / interval ))
-        printf '%-10s %8s %-5s %10s %10s %10s  %s\n' "$role" "$p" \
-            "$(ps -o stat= -p "$p" | tr -d ' ')" \
-            "$(numfmt --to=iec --suffix=B "$rd")" "$(numfmt --to=iec --suffix=B "$wr")" \
-            "$(( $(cpu_ticks "$p") - ${cpu0[$p]} ))" \
-            "$(cat "/proc/$p/wchan" 2>/dev/null)"
-        path=$(open_path "$p")
-        if [[ $(io_total "$p") != "${io0[$p]}" || $(cpu_ticks "$p") != "${cpu0[$p]}" || $path != "${path0[$p]}" ]]; then
+        rd1=$(phys "$p" read_bytes); wr1=$(phys "$p" write_bytes)
+        io1=$(io_total "$p"); cpu1=$(cpu_ticks "$p"); path=$(open_path "$p")
+        stat=$(ps -o stat= -p "$p" | tr -d ' '); wchan=$(cat "/proc/$p/wchan" 2>/dev/null)
+        # Checked after the reads, so that a process ending between the two is caught too.
+        if [[ -z ${rd0[$p]:-} || -z $rd1 || -z $wr1 || ! -d /proc/$p ]]; then
+            printf '%-10s %8s  (ended during the sample)\n' "$role" "$p"
+            moved=1
+            continue
+        fi
+        printf '%-10s %8s %-5s %10s %10s %10s  %s\n' "$role" "$p" "$stat" \
+            "$(numfmt --to=iec --suffix=B $(( (rd1 - rd0[$p]) / interval )))" \
+            "$(numfmt --to=iec --suffix=B $(( (wr1 - wr0[$p]) / interval )))" \
+            "$(( cpu1 - cpu0[$p] ))" "$wchan"
+        if [[ $io1 != "${io0[$p]}" || $cpu1 != "${cpu0[$p]}" || $path != "${path0[$p]}" ]]; then
             moved=1
         fi
         paths[$role]=$(source_path "$path" "$root")
@@ -141,6 +157,7 @@ for s in "${senders[@]}"; do
         status=0
     else
         echo "No activity in ${interval} s. Not necessarily hung: try a longer sample, e.g. -i 60."
+        (( status == 2 )) && status=1
     fi
     unset io0 cpu0 path0 rd0 wr0 paths
 done
