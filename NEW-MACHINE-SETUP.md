@@ -932,6 +932,19 @@ The `--python` matters where the system Python is old: pipx otherwise builds the
 works only until the floor rises past it. Already on a machine with the wrong one, uninstall first —
 pipx 1.0 kept the old interpreter on `install --force` (seen 2026-12-17).
 
+**pipx 1.0 also ignores `--editable`**: it installs a copy, which then never follows the checkout. On
+the personal machine that left 0.1.0.dev0 on PATH a fortnight after 0.2.0 had fixed a crash it still
+had (found 2026-12-31). Check what pip recorded, and make it editable through pipx's own pip if not:
+
+```bash
+cat ~/.local{,/share}/pipx/venvs/spiritlevel/lib/python3*/site-packages/spiritlevel-*.dist-info/direct_url.json 2>/dev/null
+# wants "dir_info": {"editable": true}; if it is {}:
+pipx runpip spiritlevel install -e ~/Documents/koodit/spiritlevel
+```
+
+pipx 1.4 does it right. (pipx 1.0 keeps its venvs in `~/.local/pipx/`, 1.4 in `~/.local/share/pipx/`; the
+`cat` looks in both.)
+
 ### Raven-specific
 
 ```bash
